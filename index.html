@@ -69,9 +69,12 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .nav .lbl span{font-size:13px;line-height:1.55;font-weight:500;color:#38383D;text-align:center;letter-spacing:-.02em;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .nav .lbl.w span{color:#3D7BE0;font-size:11px}
 /* 상단 카드 (피그마 riding Frame 163 / red Frame 165 그대로 + 바뀌는 값만 글자로) */
-.nav .card{position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*34);width:calc(var(--u)*426);height:calc(var(--u)*200);overflow:hidden;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.nav .card .shd{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132);border-radius:calc(var(--u)*12);box-shadow:0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,30,90,.2)}
+.nav .card .clip{position:absolute;inset:0;overflow:hidden;clip-path:inset(calc(var(--u)*28) calc(var(--u)*30) calc(var(--u)*40) calc(var(--u)*30) round calc(var(--u)*12))}
+.nav .card{position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*34);width:calc(var(--u)*426);height:calc(var(--u)*200);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .nav .pages{position:absolute;inset:0;display:flex;width:200%;transition:transform .5s cubic-bezier(.4,0,.15,1)}
 .nav .pages>*{position:relative;width:50%;height:100%;flex:none}
+.nav .pages>.pg2{margin-left:calc(var(--u)*-60)}
 .nav .pg1>.svgi{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
 .nav .pg1 .cr{opacity:0}.nav.red .pg1 .cr{opacity:1}
 .nav .pg2 .svgi{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132)}
@@ -290,13 +293,13 @@ function buildNav(){
  <div class="pause">일시정지 중 · 다시 누르면 이어서 달려요</div>
  ${SV('n_bot_g','bot g full')}${SV('n_bot_r','bot r full')}
  ${SV('n_status','full')}
- <div class="card"><div class="pages">
+ <div class="card"><div class="shd"></div><div class="clip"><div class="pages">
    <div class="pg1">${SV('n_card_g')}${SV('n_card_r','cr')}
      <div class="t pr">2,000원</div><div class="t tm">4분 이용 중</div>
      <div class="t ds"><span class="ic">${SV('n_turn','il')}${ICON_S}</span><b>78</b><i>m</i></div>
      <div class="bar"><div class="f"></div>${SV('n_face','fg','right:auto;bottom:auto')}${SV('n_face_r','fr','right:auto;bottom:auto')}</div></div>
    <div class="pg2">${SV('n_bike','','right:auto;bottom:auto')}</div>
- </div></div>
+ </div></div></div>
  ${SV('n_arrive','arr')}
  <div class="dim"></div>${SV('n_pen','pen','bottom:auto')}`;
  const lbls=el.querySelectorAll('.lbl');
@@ -312,7 +315,16 @@ function buildNav(){
  /* 상단 카드 스와이프 */
  const cardHs=hs(18,62,366,132,()=>{});let cx0=0;
  cardHs.addEventListener('pointerdown',e=>{cx0=e.clientX});
- cardHs.addEventListener('pointerup',e=>{if(arrived)return;const dx=e.clientX-cx0;page=Math.abs(dx)<8?1-page:(dx<0?1:0);pages.style.transform=`translateX(${-page*50}%)`});
+ cardHs.addEventListener('pointerup',e=>{if(arrived)return;const dx=e.clientX-cx0;page=Math.abs(dx)<8?1-page:(dx<0?1:0);pages.style.transform=page?'translateX(calc(var(--u)*-366))':'none'});
+ /* 주행 중 지도 확대·축소 (두 손가락 / 휠 / 두 번 탭) — 캐릭터 중심 유지 */
+ let uz=1,pinching=false;const PP=new Map();let pz0=null,lastTap=0;
+ const ptU=e=>{const r=phone.getBoundingClientRect(),k=r.width/W;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('.nhs'))return;PP.set(e.pointerId,ptU(e));if(PP.size===2){const[a,b]=[...PP.values()];pz0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:uz};pinching=true}});
+ el.addEventListener('pointermove',e=>{if(!PP.has(e.pointerId))return;PP.set(e.pointerId,ptU(e));if(PP.size===2&&pz0){const[a,b]=[...PP.values()];uz=Math.min(2.6,Math.max(.6,pz0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pz0.d))}});
+ const pend=e=>{if(!PP.has(e.pointerId))return;PP.delete(e.pointerId);if(PP.size<2){pz0=null;pinching=false}
+  if(PP.size===0&&!e.target.closest('.nhs')){const now=performance.now();if(now-lastTap<300){uz=uz>1.3?1:1.8;lastTap=0}else lastTap=now}};
+ el.addEventListener('pointerup',pend);el.addEventListener('pointercancel',pend);
+ el.addEventListener('wheel',e=>{e.preventDefault();uz=Math.min(2.6,Math.max(.6,uz*Math.exp(-e.deltaY*.004)))},{passive:false});
  function arrive(){if(arrived)return;arrived=true;el.classList.add('arrived');el.classList.remove('red','paused');red=false}
  const rr=(pts)=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
  function frame(now){
@@ -326,7 +338,7 @@ function buildNav(){
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red)}
   if(!cam)cam={x:p[0],y:p[1],t:th};
   cam.x=p[0];cam.y=p[1];let dth=th-cam.t;cam.t+=dth*Math.min(1,dt*7);
-  zoom+=(((red?1.18:1)*(arrived?1.06:1))-zoom)*Math.min(1,dt*3);
+  zoom+=(((red?1.18:1)*(arrived?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
   world.style.transform=`translate(${NV.C[0]*u}px,${NV.C[1]*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
   const ct=`rotate(${-cam.t}rad)`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
