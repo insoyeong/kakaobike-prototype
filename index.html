@@ -2,7 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="카카오T바이크">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
 <title>카카오 T 바이크 프로토타입</title>
 <meta name="claude:search" content="A clickable mobile app prototype of a bike-sharing ride flow, from a home-screen widget through finding, reserving and riding a bike to returning it. Tap buttons and swipe cards to move between full-screen phone screens drawn as vector graphics. Similar to a Figma or ProtoPie prototype viewed on a phone.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -11,8 +18,10 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none;touch-action:none;font:14px/1.4 -apple-system,system-ui,sans-serif}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
-#phone{position:relative;width:min(100vw,100dvh*402/874);aspect-ratio:402/874;overflow:hidden;background:#fff;container-type:size;user-select:none;-webkit-user-select:none}
-@media (min-width:600px){#phone{width:min(402px,(100dvh - 40px)*402/874);border-radius:44px;box-shadow:0 0 0 10px #1b1c1f,0 30px 80px rgba(0,0,0,.35)}}
+/* 폰: 여백 없이 화면을 꽉 채움 — 크기·위치는 아래 fit()이 계산 */
+#phone{position:absolute;left:0;top:0;width:100vw;aspect-ratio:402/874;transform-origin:0 0;overflow:hidden;background:#fff;container-type:size;user-select:none;-webkit-user-select:none}
+@media (max-width:599px){html,body{background:#fff}}
+@media (min-width:600px){#phone{position:relative;left:auto;top:auto;translate:none;height:auto;aspect-ratio:402/874;width:min(402px,(100dvh - 40px)*402/874);border-radius:44px;box-shadow:0 0 0 10px #1b1c1f,0 30px 80px rgba(0,0,0,.35)}}
 .scr{position:absolute;inset:0}
 .in{position:absolute;inset:0;--u:calc(100cqw/402)}
 .scr img,.scr .svgi{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -120,6 +129,17 @@ const S={
  done:{img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
 };
 const phone=document.getElementById('phone');
+/* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
+   ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
+function fit(){
+ const vw=innerWidth,vh=innerHeight,ps=phone.style;
+ if(vw>=600){ps.width=ps.height=ps.transform=ps.left=ps.top='';return}
+ let u=vw/402,sy=1,top=0,left=0;
+ if(874*u<vh){u=vh/874;left=(vw-402*u)/2}
+ else{let cut=874-vh/u;const crop=Math.min(cut,88);top=-crop*.62;cut-=crop;
+  if(cut>0){sy=(786-cut)/786;if(sy<.86){sy=.86;u=vh/((874-88)*.86);left=(vw-402*u)/2;top=-88*.62}}}
+ ps.width=402*u+'px';ps.height=874*u+'px';ps.left=left+'px';ps.top=top*u*sy+'px';ps.transform=sy<1?`scale(1,${sy})`:''}
+fit();addEventListener('resize',fit);visualViewport&&visualViewport.addEventListener('resize',fit);
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
 const SVGS={};let SVGN=0;
 function prepSvg(t){t=t.replace(/^[\s\S]*?<svg/,'<svg').replace(/<(div|span|p)(\s[^>]*?)?\/>/g,'<$1$2></$1>');
@@ -319,7 +339,7 @@ function buildNav(){
  cardHs.addEventListener('pointerup',e=>{if(arrived)return;const dx=e.clientX-cx0;page=Math.abs(dx)<8?1-page:(dx<0?1:0);pages.style.transform=page?'translateX(calc(var(--u)*-366))':'none'});
  /* 주행 중 지도 확대·축소 (두 손가락 / 휠 / 두 번 탭) — 캐릭터 중심 유지 */
  let uz=1,pinching=false;const PP=new Map();let pz0=null,lastTap=0;
- const ptU=e=>{const r=phone.getBoundingClientRect(),k=r.width/W;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+ const ptU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  el.addEventListener('pointerdown',e=>{if(e.target.closest('.nhs'))return;PP.set(e.pointerId,ptU(e));if(PP.size===2){const[a,b]=[...PP.values()];pz0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:uz};pinching=true}});
  el.addEventListener('pointermove',e=>{if(!PP.has(e.pointerId))return;PP.set(e.pointerId,ptU(e));if(PP.size===2&&pz0){const[a,b]=[...PP.values()];uz=Math.min(2.6,Math.max(.6,pz0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pz0.d))}});
  const pend=e=>{if(!PP.has(e.pointerId))return;PP.delete(e.pointerId);if(PP.size<2){pz0=null;pinching=false}
@@ -423,7 +443,7 @@ function panZoom(el,pz,cfg){
   if(!MK){if(s===1)return;initMk()}
   MK.forEach(({g,p})=>g.setAttribute('transform',k===1?'':`translate(${p[0]} ${p[1]}) scale(${k}) translate(${-p[0]} ${-p[1]})`));
   ST.forEach(([q,w])=>q.setAttribute('stroke-width',w*k))};
- const toU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)/u(),(e.clientY-r.top)/u()]};
+ const toU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  const zoomAt=(f,[px,py])=>{const ns=Math.min(3.2,Math.max(1,s*f));tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;clamp();apply()};
  const P=new Map();let start=null,vel=[0,0],lt=0,lastTap=0;
  el._pzReset=()=>new Promise(r=>{if(s===1&&tx===0&&ty===0)return r();cancelAnimationFrame(anim);const a=[s,tx,ty],t0=performance.now();
