@@ -161,7 +161,7 @@ function build(id){
  if(S[id].nav)return buildNav();
  if(S[id].fin)return buildDone();
  const s=S[id],el=document.createElement('div');el.className='scr';el.dataset.id=id;
- let h=s.pz?`<div class="pz">${SV(s.pz.m,'',`inset:auto;left:${s.pz.ext[0]/W*100}%;top:${s.pz.ext[1]/H*100}%;width:${s.pz.ext[2]/W*100}%;height:${s.pz.ext[3]/H*100}%`)}</div>${s.pz.blur?`<div class="bblur" style="left:${pct(s.pz.blur[0],W)};top:${pct(s.pz.blur[1],H)};width:${pct(s.pz.blur[2],W)};height:${pct(s.pz.blur[3],H)}"></div>`:''}${s.pz.split?SV(s.pz.u,'',`clip-path:inset(0 0 ${(H-s.pz.split)/H*100}% 0)`)+SV(s.pz.u,'sb',`clip-path:inset(${s.pz.split/H*100}% 0 0 0)`):SV(s.pz.u)}`:SV(s.img);
+ let h=s.pz?`<div class="pz">${SV(s.pz.m,'',`inset:auto;left:${s.pz.ext[0]/W*100}%;top:${s.pz.ext[1]/H*100}%;width:${s.pz.ext[2]/W*100}%;height:${s.pz.ext[3]/H*100}%`)}</div>${s.pz.blur?`<div class="bblur" style="left:${pct(s.pz.blur[0],W)};top:${pct(s.pz.blur[1],H)};width:${pct(s.pz.blur[2],W)};height:${pct(s.pz.blur[3],H)}"></div>`:''}${s.pz.split?SV(s.pz.u,'',`clip-path:inset(0 0 ${(H-s.pz.split)/H*100}% 0)`)+SV(s.pz.u,'sb',`clip-path:inset(calc(var(--U,0px)*(${s.pz.split} + var(--rem,0))) 0 0 0)`):SV(s.pz.u)}`:SV(s.img);
  if(s.blink)h+=SV(s.blink,'blink');
  if(s.char)h+=`<img class="char" src="s/char.svg" alt="" style="animation-delay:-${((performance.now()-rideStart)/1000).toFixed(2)}s">`;
  const inn=document.createElement('div');inn.className='in';inn.innerHTML=h+(s.fx||'');el.appendChild(inn);
