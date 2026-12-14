@@ -26,6 +26,26 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:#555;z-index:50;font-size:15px;transition:opacity .3s}
 #load b{display:block;font-size:13px;color:#999;font-weight:400;margin-top:6px;text-align:center}
 
+
+/* ===== 반납 완료 연출 ===== */
+.fin{background:#fff;overflow:hidden;--u:calc(100cqw/402)}
+.fin .svgi{pointer-events:none}
+.fin .a{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.fin .bg{animation:fBg .5s ease-out both}
+.fin .arc{animation:fArc .75s cubic-bezier(.2,.9,.25,1) .1s both}
+.fin .bearw{position:absolute;inset:0;transform-origin:50% 22%;animation:fBear .8s cubic-bezier(.3,1.5,.5,1) .3s both}
+.fin .bearw>.svgi{animation:fFloat 2.8s ease-in-out 1.2s infinite}
+.fin .up{animation:fUp .55s cubic-bezier(.2,.8,.2,1) both}
+.fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*304);text-align:center;font:800 calc(var(--u)*41)/calc(var(--u)*46) Pretendard,-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
+.fin .ps{opacity:0;transition:opacity .25s}
+.fin.counted .pv{animation:none;opacity:0}.fin.counted .ps{opacity:1}
+.fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes fBg{from{opacity:0}to{opacity:1}}
+@keyframes fArc{from{transform:translateY(45%)}to{transform:none}}
+@keyframes fBear{0%{opacity:0;transform:translateY(12%) scale(.4) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fFloat{0%,100%{transform:none}50%{transform:translateY(-1.1%)}}
+@keyframes fUp{from{opacity:0;transform:translateY(3.5%)}to{opacity:1;transform:none}}
+@keyframes fPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 /* ===== 실시간 주행(내비) 화면 ===== */
 .nav{--u:calc(100cqw/402);background:#eef0f3;overflow:hidden;font-family:Pretendard,-apple-system,system-ui,sans-serif}
 .nav .lay{position:absolute;inset:0;pointer-events:none}
@@ -93,7 +113,7 @@ const S={
  guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590]},hs:[[16,59,44,44,'map','back'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'riding','push']]},
  reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605]},hs:[[16,67,44,44,'guide','back'],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
  riding:{nav:1,hs:[]},
- done:{img:'done',hs:[[29,779,345,56,'map','fade']]}
+ done:{img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
 };
 const phone=document.getElementById('phone');
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
@@ -108,6 +128,7 @@ const pct=(v,t)=>v/t*100+'%';
 let cur=null,busy=false,rideStart=0,lastDx=-1;
 function build(id){
  if(S[id].nav)return buildNav();
+ if(S[id].fin)return buildDone();
  const s=S[id],el=document.createElement('div');el.className='scr';el.dataset.id=id;
  let h=s.pz?`<div class="pz">${SV(s.pz.m,'',`inset:auto;left:${s.pz.ext[0]/W*100}%;top:${s.pz.ext[1]/H*100}%;width:${s.pz.ext[2]/W*100}%;height:${s.pz.ext[3]/H*100}%`)}</div>${SV(s.pz.u)}`:SV(s.img);
  if(s.blink)h+=SV(s.blink,'blink');
@@ -283,9 +304,9 @@ function buildNav(){
  const hs=(x,y,w,h,fn)=>{const d=document.createElement('div');d.className='nhs';Object.assign(d.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)});d.addEventListener('pointerup',e=>{e.stopPropagation();fn(e)});el.appendChild(d);return d};
  let st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
- const hEnd=hs(205,781,179,56,()=>{if(pop)return;if(arrived)return go('done','up');if(red){pop=true;el.classList.add('pop');return}arrive()});
+ const hEnd=hs(205,781,179,56,()=>{if(pop)return;if(arrived)return go('done','fade');if(red){pop=true;el.classList.add('pop');return}arrive()});
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
- const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>go('done','up'))];
+ const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>go('done','fade'))];
  pBtns.forEach(b=>b.style.display='none');
  let boost=1;
  /* 상단 카드 스와이프 */
@@ -402,6 +423,32 @@ function panZoom(el,pz,cfg){
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.addEventListener('wheel',e=>{e.preventDefault();const p=toU(e);if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),p);else{tx-=e.deltaX/u();ty-=e.deltaY/u();clamp();apply()}},{passive:false});
 }
+
+/* ===================== 반납 완료 ===================== */
+function buildDone(){
+ const el=document.createElement('div');el.className='scr fin';el.dataset.id='done';
+ const up=(n,d)=>SV(n,'up',`animation-delay:${d}s`);
+ el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="bearw">${SV('d_bear')}</div>
+  ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}`;
+ const h=document.createElement('div');h.className='hs';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
+ /* 요금 올라가기 */
+ const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=1250;
+ const cnt=now=>{const k=Math.min(1,Math.max(0,(now-T0)/DUR)),e=1-Math.pow(1-k,3);pv.textContent=(Math.round(END*e/10)*10).toLocaleString('ko-KR')+'원';
+  if(k<1)requestAnimationFrame(cnt);else setTimeout(()=>el.classList.add('counted'),250)};
+ requestAnimationFrame(cnt);
+ /* 축하 꽃가루 */
+ const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),C=['#FFD001','#FA9600','#2F80F5','#FFE97A','#6FB5FF','#FF7A59'];
+ let parts=[],t0=0;
+ const run=now=>{if(!el.isConnected)return;const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*dp)){cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp)}
+  const u=r.width/W;if(!t0){t0=now;for(let i=0;i<46;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=(5+Math.random()*7);parts.push({x:201,y:150,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,w:4+Math.random()*4,h:7+Math.random()*5,c:C[i%C.length],life:1})}}
+  ctx.setTransform(dp*u,0,0,dp*u,0,0);ctx.clearRect(0,0,W,H);
+  parts.forEach(p=>{p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.007;
+   ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+1);ctx.restore()});
+  parts=parts.filter(p=>p.life>0&&p.y<H+20);if(parts.length)requestAnimationFrame(run);else ctx.clearRect(0,0,W,H)};
+ setTimeout(()=>requestAnimationFrame(run),420);
+ return el;
+}
 /* 탭 / 스와이프 처리 */
 let sx=0,sy=0,st=0,target=null;
 phone.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=Date.now();target=e.target});
@@ -420,7 +467,7 @@ phone.addEventListener('pointerup',e=>{
  if(dist<10&&s.bg)return go(s.bg[0],s.bg[1]);
 });
 /* 미리 불러오기 */
-const files=[...new Set(Object.values(S).flatMap(s=>[s.pz?null:s.img,s.blink].filter(Boolean)).concat(['g_base','g_route','r_route','g_sheet','g_top','r_base','r_sheet','r_top','r_btn','r_toast','r_pin','r_loc','char','n_zones','n_bot_g','n_bot_r','n_status','n_bike','n_face','n_face_r','n_arrive','n_bear','n_pen','n_card_g','n_card_r','n_turn','map_m','map_u','guide_m','guide_u','reserved_m','reserved_u']))];
+const files=[...new Set(Object.values(S).flatMap(s=>[s.pz||s.fin?null:s.img,s.blink].filter(Boolean)).concat(['g_base','g_route','r_route','g_sheet','g_top','r_base','r_sheet','r_top','r_btn','r_toast','r_pin','r_loc','char','n_zones','n_bot_g','n_bot_r','n_status','n_bike','n_face','n_face_r','n_arrive','n_bear','n_pen','n_card_g','n_card_r','n_turn','map_m','map_u','guide_m','guide_u','reserved_m','reserved_u','d_bg','d_arc','d_bear','d_title','d_price','d_meta','d_card','d_icons','d_btn','d_chrome']))];
 let n=0;const prog=document.getElementById('prog');prog.textContent=`0 / ${files.length}`;
 Promise.all([fetch('s/nav_map.svg').then(r=>r.text()).then(t=>{NAVMAP=t.replace(/^[\s\S]*?<svg/,'<svg')})].concat(files.map(f=>fetch(`s/${f}.svg`).then(r=>r.text()).then(t=>{SVGS[f]=prepSvg(t);n++;prog.textContent=`${n} / ${files.length}`}).catch(()=>{n++})))).then(()=>{
  const l=document.getElementById('load');go('home','fade');l.style.opacity=0;setTimeout(()=>l.remove(),300);
