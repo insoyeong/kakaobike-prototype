@@ -26,6 +26,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .in{position:absolute;inset:0;--u:calc(100cqw/402)}
 .scr img,.scr .svgi{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .pz{position:absolute;inset:0;transform-origin:0 0;touch-action:none}
+.sb{translate:0 calc(var(--U,0px)*var(--rem,0)*-1)}
 .bblur{position:absolute;pointer-events:none;-webkit-backdrop-filter:blur(calc(var(--u)*3.6));backdrop-filter:blur(calc(var(--u)*3.6))}
 .svgi>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 .hs{position:absolute;border-radius:12px;cursor:pointer;z-index:5}
@@ -122,23 +123,29 @@ const W=402,H=874;
 /* 화면별 이미지와 핫스팟 [x,y,w,h, 이동할 화면, 전환, 제스처] */
 const S={
  home:{img:'home',z:1.15,hs:[[27,106,160,151,'map','open']]},
- map:{img:'map',pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[16,784,370,53,'riding','push']]},
- guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'riding','push']]},
- reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605],blur:[0,0,402,138.5],st:['Vector 550','Vector 552'],each:['Route arrows'],mk:[['Ellipse 722'],['Ellipse 723'],['Ellipse 724'],['Group 51','b']]},hs:[[16,67,44,44,'guide','back'],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
+ map:{img:'map',pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:722,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[16,784,370,53,'riding','push']]},
+ guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],split:170,blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'riding','push']]},
+ reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605],split:170,blur:[0,0,402,138.5],st:['Vector 550','Vector 552'],each:['Route arrows'],mk:[['Ellipse 722'],['Ellipse 723'],['Ellipse 724'],['Group 51','b']]},hs:[[16,67,44,44,'guide','back'],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
  riding:{nav:1,hs:[]},
  done:{img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
 };
 const phone=document.getElementById('phone');
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
+let REM=0;const SAP=document.createElement('div');SAP.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(SAP);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 function fit(){
- const vw=innerWidth,vh=innerHeight,ps=phone.style;
- if(vw>=600){ps.width=ps.height=ps.transform=ps.left=ps.top='';return}
- let u=vw/402,sy=1,top=0,left=0;
- if(874*u<vh){u=vh/874;left=(vw-402*u)/2}
- else{let cut=874-vh/u;const crop=Math.min(cut,88);top=-crop*.62;cut-=crop;
-  if(cut>0){sy=(786-cut)/786;if(sy<.86){sy=.86;u=vh/((874-88)*.86);left=(vw-402*u)/2;top=-88*.62}}}
- ps.width=402*u+'px';ps.height=874*u+'px';ps.left=left+'px';ps.top=top*u*sy+'px';ps.transform=sy<1?`scale(1,${sy})`:''}
+ const vw=innerWidth,ps=phone.style;
+ if(vw>=600){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
+ const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;
+ /* 홈 화면 앱: 화면 맨 위(상태바 밑)부터 그려지므로 상태바 높이만큼 내려서 시작 */
+ const y0=STANDALONE?sa:0,vh=STANDALONE?Math.max(innerHeight,screen.height)-sa:innerHeight;
+ let u=vw/402,left=0,top=0,rem=0,need=874-vh/u;
+ if(need<0){u=vh/874;left=(vw-402*u)/2}
+ else{const tc=Math.min(need,54);need-=tc;const bc=Math.min(need,34);need-=bc;top=-tc;rem=need; /* 가짜 상태바 → 홈 바 순서로 자르고, 남으면 아래 UI를 위로 당김(비율 유지) */
+  if(rem>150){rem=150;u=vh/(874-88-150);left=(vw-402*u)/2}}
+ REM=rem;ps.width=402*u+'px';ps.height=874*u+'px';ps.left=left+'px';ps.top=(y0+top*u)+'px';ps.transform='';
+ phone.style.setProperty('--rem',rem);phone.style.setProperty('--U',u+'px')}
 fit();addEventListener('resize',fit);visualViewport&&visualViewport.addEventListener('resize',fit);
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
 const SVGS={};let SVGN=0;
@@ -154,12 +161,12 @@ function build(id){
  if(S[id].nav)return buildNav();
  if(S[id].fin)return buildDone();
  const s=S[id],el=document.createElement('div');el.className='scr';el.dataset.id=id;
- let h=s.pz?`<div class="pz">${SV(s.pz.m,'',`inset:auto;left:${s.pz.ext[0]/W*100}%;top:${s.pz.ext[1]/H*100}%;width:${s.pz.ext[2]/W*100}%;height:${s.pz.ext[3]/H*100}%`)}</div>${s.pz.blur?`<div class="bblur" style="left:${pct(s.pz.blur[0],W)};top:${pct(s.pz.blur[1],H)};width:${pct(s.pz.blur[2],W)};height:${pct(s.pz.blur[3],H)}"></div>`:''}${SV(s.pz.u)}`:SV(s.img);
+ let h=s.pz?`<div class="pz">${SV(s.pz.m,'',`inset:auto;left:${s.pz.ext[0]/W*100}%;top:${s.pz.ext[1]/H*100}%;width:${s.pz.ext[2]/W*100}%;height:${s.pz.ext[3]/H*100}%`)}</div>${s.pz.blur?`<div class="bblur" style="left:${pct(s.pz.blur[0],W)};top:${pct(s.pz.blur[1],H)};width:${pct(s.pz.blur[2],W)};height:${pct(s.pz.blur[3],H)}"></div>`:''}${s.pz.split?SV(s.pz.u,'',`clip-path:inset(0 0 ${(H-s.pz.split)/H*100}% 0)`)+SV(s.pz.u,'sb',`clip-path:inset(${s.pz.split/H*100}% 0 0 0)`):SV(s.pz.u)}`:SV(s.img);
  if(s.blink)h+=SV(s.blink,'blink');
  if(s.char)h+=`<img class="char" src="s/char.svg" alt="" style="animation-delay:-${((performance.now()-rideStart)/1000).toFixed(2)}s">`;
  const inn=document.createElement('div');inn.className='in';inn.innerHTML=h+(s.fx||'');el.appendChild(inn);
  if(s.z){inn.style.transform=`scale(${s.z})`;el.style.background='#000'}
- s.hs.forEach((a,i)=>{const d=document.createElement('div');d.className='hs';
+ s.hs.forEach((a,i)=>{const d=document.createElement('div');d.className='hs'+(s.pz&&s.pz.split&&a[1]>s.pz.split?' sb':'');
   Object.assign(d.style,{left:pct(a[0],W),top:pct(a[1],H),width:pct(a[2],W),height:pct(a[3],H)});
   d.dataset.i=i;inn.appendChild(d)});
  if(s.walk)startWalk(inn);
@@ -208,7 +215,7 @@ const lerp=(a,b,t)=>a+(b-a)*t, lp=(A,B,t)=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t)]
 function zoomGo(id){
  busy=true;const u=phone.clientWidth/W,k=Z.k,[gx,gy]=Z.Lg,[rx,ry]=Z.Lr,prev=cur,next=build(id);
  const lay=document.createElement('div');lay.className='scr';lay.style.zIndex=10;lay.style.background='#fff';
- const L=f=>{const d=document.createElement('div');d.className='scr';d.style.transformOrigin='0 0';d.innerHTML=SV(f);lay.appendChild(d);return d};
+ const L=(f,c='')=>{const d=document.createElement('div');d.className='scr '+c;d.style.transformOrigin='0 0';d.innerHTML=SV(f);lay.appendChild(d);return d};
  const gBase=L('g_base'),rBase=L('r_base'),gRoute=L('g_route'),rRoute=L('r_route');
  const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');
  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('class','scr');sv.style.overflow='visible';sv.style.width='100%';sv.style.height='100%';
@@ -218,7 +225,7 @@ function zoomGo(id){
  lay.appendChild(sv);
  const ro=sv.querySelector('#ro'),ri=sv.querySelector('#ri'),wk=sv.querySelector('#wk'),wd=sv.querySelector('#wd'),sd=sv.querySelector('#sd');
  const NDOT=11;for(let i=0;i<NDOT;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r','4.2');c.setAttribute('fill','#097EF6');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','.9');c.setAttribute('opacity','0');wd.appendChild(c)}
- const gSh=L('g_sheet'),rSh=L('r_sheet'),rBtn=L('r_btn'),rToast=L('r_toast'),rLoc=L('r_loc'),rPin=L('r_pin'),gTop=L('g_top'),rTop=L('r_top');
+ const gSh=L('g_sheet','sb'),rSh=L('r_sheet','sb'),rBtn=L('r_btn','sb'),rToast=L('r_toast','sb'),rLoc=L('r_loc'),rPin=L('r_pin'),gTop=L('g_top'),rTop=L('r_top');
  phone.appendChild(lay);prev&&prev.remove();
  const D=1000,e='cubic-bezier(.65,0,.25,1)',e2='cubic-bezier(.2,.8,.2,1)',o={duration:D,easing:e,fill:'forwards'};
  const px=(a,b)=>`translate(${a*u}px,${b*u}px)`;
@@ -311,8 +318,8 @@ function buildNav(){
  <div class="tint"></div>
  ${SV('char','char full')}
  ${SV('n_bear','bear','inset:auto;left:calc(var(--u)*156);top:calc(var(--u)*506);width:calc(var(--u)*108);height:calc(var(--u)*108)')}
- <div class="pause">일시정지 중 · 다시 누르면 이어서 달려요</div>
- ${SV('n_bot_g','bot g full')}${SV('n_bot_r','bot r full')}
+ <div class="pause sb">일시정지 중 · 다시 누르면 이어서 달려요</div>
+ ${SV('n_bot_g','bot g full sb')}${SV('n_bot_r','bot r full sb')}
  ${SV('n_status','full')}
  <div class="card"><div class="shd"></div><div class="clip"><div class="pages">
    <div class="pg1">${SV('n_card_g')}${SV('n_card_r','cr')}
@@ -322,10 +329,10 @@ function buildNav(){
    <div class="pg2">${SV('n_bike','','right:auto;bottom:auto')}</div>
  </div></div></div>
  ${SV('n_arrive','arr')}
- <div class="dim"></div>${SV('n_pen','pen','bottom:auto')}`;
+ <div class="dim"></div>${SV('n_pen','pen sb','bottom:auto')}`;
  const lbls=el.querySelectorAll('.lbl');
  const q=c=>el.querySelector(c),world=q('.world'),ro=q('.ro'),ri=q('.ri'),chev=[...el.querySelectorAll('.chev path')],dest=q('.dest'),dc=q('.dc'),tm=q('.tm'),dsb=q('.ds b'),ic=q('.ic'),fill=q('.bar .f'),faces=el.querySelectorAll('.bar .svgi'),pr=q('.pr'),pages=q('.pages');
- const hs=(x,y,w,h,fn)=>{const d=document.createElement('div');d.className='nhs';Object.assign(d.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)});d.addEventListener('pointerup',e=>{e.stopPropagation();fn(e)});el.appendChild(d);return d};
+ const hs=(x,y,w,h,fn)=>{const d=document.createElement('div');d.className='nhs'+(y>500?' sb':'');Object.assign(d.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)});d.addEventListener('pointerup',e=>{e.stopPropagation();fn(e)});el.appendChild(d);return d};
  let st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
  const hEnd=hs(205,781,179,56,()=>{if(pop)return;if(arrived)return go('done','fade');if(red){pop=true;el.classList.add('pop');return}arrive()});
@@ -425,9 +432,9 @@ function startWalk(inn){
 
 /* 지도 끌기·확대 (실제 앱처럼): 한 손가락 끌기, 두 손가락 확대, 휠/트랙패드 확대, 두 번 탭 확대 */
 function panZoom(el,pz,cfg){
- const [ex,ey,ew,eh]=cfg.ext,[vx,vy,vw,vh]=cfg.view;let s=1,tx=0,ty=0,anim=null;
+ const [ex,ey,ew,eh]=cfg.ext,[vx,vy,vw,vh0]=cfg.view;let vh=vh0;const VH=()=>{vh=vh0-(cfg.split&&cfg.split<vy+vh0?REM:0)};let s=1,tx=0,ty=0,anim=null;
  const u=()=>phone.clientWidth/W;
- const clamp=()=>{s=Math.min(3.2,Math.max(1,s));
+ const clamp=()=>{VH();s=Math.min(3.2,Math.max(1,s));
   const minX=vx+vw-(ex+ew)*s,maxX=vx-ex*s,minY=vy+vh-(ey+eh)*s,maxY=vy-ey*s;
   tx=Math.min(maxX,Math.max(minX,tx));ty=Math.min(maxY,Math.max(minY,ty))};
  /* 네이버 지도처럼: 지도만 커지고 아이콘·경로 굵기는 그대로 */
@@ -449,7 +456,7 @@ function panZoom(el,pz,cfg){
  el._pzReset=()=>new Promise(r=>{if(s===1&&tx===0&&ty===0)return r();cancelAnimationFrame(anim);const a=[s,tx,ty],t0=performance.now();
   const st=now=>{const q=Math.min(1,(now-t0)/280),e=1-Math.pow(1-q,3);s=a[0]+(1-a[0])*e;tx=a[1]*(1-e);ty=a[2]*(1-e);apply();if(q<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
  el.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.hs'))return;const p=toU(e);if(p[1]>vy+vh)return;
+  if(e.target.closest('.hs'))return;const p=toU(e);VH();if(p[1]>vy+vh)return;
   cancelAnimationFrame(anim);P.set(e.pointerId,p);
   if(P.size===1){start={p,tx,ty};vel=[0,0];lt=performance.now()}
   if(P.size===2){const[a,b]=[...P.values()];start={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),s,mid:[(a[0]+b[0])/2,(a[1]+b[1])/2],tx,ty}}
@@ -477,8 +484,8 @@ function buildDone(){
  const el=document.createElement('div');el.className='scr fin';el.dataset.id='done';
  const up=(n,d)=>SV(n,'up',`animation-delay:${d}s`);
  el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="bearw">${SV('d_bear')}</div>
-  ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}`;
- const h=document.createElement('div');h.className='hs';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
+  ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}${up('d_icons',1.1)}<div class="sb" style="position:absolute;inset:0;pointer-events:none">${up('d_btn',1.2)}${SV('d_chrome')}</div>`;
+ const h=document.createElement('div');h.className='hs sb';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
  /* 요금 올라가기 */
  const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=1250;
  const cnt=now=>{const k=Math.min(1,Math.max(0,(now-T0)/DUR)),e=1-Math.pow(1-k,3);pv.textContent=(Math.round(END*e/10)*10).toLocaleString('ko-KR')+'원';
