@@ -97,9 +97,12 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .bot g[id="Emergency"]{transition:opacity .25s}
 .nav.col .bot{transform:translateY(calc(var(--u)*145))}
 .nav.col .bot g[id="Emergency"]{opacity:0}
-.nav.col .card{transform:translateY(calc(var(--u)*-88)) scaleX(1.045)}
+.nav.col .card{transform:translateY(calc(var(--u)*-94)) scaleX(1.045)} /* 진행 바만 상태바 바로 아래에 남김 */
+.nav .card .cover{position:absolute;left:0;right:0;top:calc(var(--u)*28);height:calc(var(--u)*86);background:#006CF4;opacity:0;transition:opacity .3s,background-color .5s;pointer-events:none}
+.nav.red .card .cover{background:#E53935}
+.nav.col .card .cover{opacity:1} /* 접히면 위쪽 짙은 띠·글씨를 카드 색으로 덮어 깔끔하게 */
 .nav .pg1 .t{transition:filter .4s,opacity .4s}
-.nav.col .pg1 .t{filter:blur(calc(var(--u)*3));opacity:.55}
+.nav.col .pg1 .t{opacity:0}
 .nav.col .pause{opacity:0}
 .nav.col .nhs.sb{pointer-events:none}
 .nav .mini{position:absolute;inset:0;pointer-events:none}
@@ -178,7 +181,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797347301';
+const BUILD='1797347686';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -395,7 +398,7 @@ function buildNav(){
      <div class="t ds"><span class="ic">${SV('n_turn','il')}${ICON_S}</span><b>78</b><i>m</i></div>
      <div class="bar"><div class="f"></div>${SV('n_face','fg','right:auto;bottom:auto')}${SV('n_face_r','fr','right:auto;bottom:auto')}</div></div>
    <div class="pg2">${SV('n_bike','','right:auto;bottom:auto')}</div>
- </div></div></div>
+ </div><div class="cover"></div></div></div>
  ${SV('n_arrive','arr')}
  <div class="mini sb"><div class="sos"><svg viewBox="30 651 18 18" fill="none"><path d="M34.5 664.5V660C34.5 658.807 34.9741 657.662 35.818 656.818C36.6619 655.974 37.8065 655.5 39 655.5C40.1935 655.5 41.3381 655.974 42.182 656.818C43.0259 657.662 43.5 658.807 43.5 660V664.5" stroke-linecap="round" stroke="#E53935"/><path d="M39 652.5V654M32.5 655L33.6 656.1M45.5 655L44.4 656.1" stroke-linecap="round" stroke="#E53935"/><rect x="33" y="665.5" width="12" height="1.5" rx="0.75" fill="#E53935"/></svg></div><div class="peek"><svg class="chv" viewBox="0 0 24 14" fill="none"><path d="M4 11 12 4l8 7" stroke="#9A9CA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
  <div class="dim"></div>${SV('n_pen','pen sb','bottom:auto')}`;
