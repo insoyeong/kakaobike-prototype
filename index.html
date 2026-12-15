@@ -100,7 +100,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .nav .ds{right:calc(var(--u)*48);top:calc(var(--u)*74);height:calc(var(--u)*38);display:flex;align-items:flex-end}
 .nav .ds .ic{width:calc(var(--u)*24);height:calc(var(--u)*26);margin:0 calc(var(--u)*8) calc(var(--u)*7) 0;position:relative}
 .nav .ds .ic .svgi,.nav .ds .ic>svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .3s}
-.nav .ds b{font-size:calc(var(--u)*32);line-height:calc(var(--u)*38);font-weight:800;letter-spacing:-.01em}
+.nav .ds b{display:inline-block;font-size:calc(var(--u)*32);line-height:calc(var(--u)*38);font-weight:800;letter-spacing:-.01em}
 .nav .ds i{font-style:normal;font-size:calc(var(--u)*18);line-height:calc(var(--u)*24);font-weight:700;margin:0 0 calc(var(--u)*4) calc(var(--u)*2)}
 .nav .bar{position:absolute;left:calc(var(--u)*42);top:calc(var(--u)*119.5);width:calc(var(--u)*338);height:calc(var(--u)*12);border-radius:99px;background:#fff}
 .nav .bar .f{position:absolute;left:0;top:0;height:100%;min-width:calc(var(--u)*12);border-radius:99px;background:#FFD001}
@@ -142,7 +142,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797343866';
+const BUILD='1797344269';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -403,7 +403,14 @@ function buildNav(){
   pr.textContent=(Math.round((2000+400*k)/100)*100).toLocaleString('ko-KR')+'원';
   const before=st<turnAt,dist=Math.max(0,Math.round(((before?turnAt:NV.T)-st)*NV.m));
   const wantIc=before?'L':'S';if(ic.dataset.k!==wantIc){ic.dataset.k=wantIc;ic.querySelector('.il').style.opacity=before?1:0;ic.querySelector('.is').style.opacity=before?0:1}
-  dsb.textContent=dist>=100?Math.round(dist/10)*10:dist>=20?Math.round(dist/5)*5:dist;
+  /* 남은 거리: 실제 내비처럼 1초에 한 번만 갱신, 100m 이상은 50m·그 아래는 10m 단위 */
+  const step=v=>v>=100?Math.round(v/50)*50:Math.max(10,Math.round(v/10)*10);
+  if(dsb.dataset.k!==wantIc||now-(+dsb.dataset.t||0)>=1000||arrived){
+   const sv=step(dist),pv=+dsb.dataset.v||Infinity;
+   if(dsb.dataset.k!==wantIc||sv<pv){
+    const first=!dsb.dataset.t;dsb.dataset.v=sv;dsb.dataset.k=wantIc;dsb.textContent=sv;
+    if(!first)dsb.animate([{opacity:.25,transform:'translateY(18%)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
+   dsb.dataset.t=now}
   fill.style.width=(k*100).toFixed(2)+'%';faces.forEach(f=>f.style.left=(k*100).toFixed(2)+'%');
   requestAnimationFrame(frame);
  }
