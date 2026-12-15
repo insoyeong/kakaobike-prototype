@@ -149,7 +149,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797344934';
+const BUILD='1797345061';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -176,7 +176,7 @@ const BL={};
 function blobify(t){return t.replace(/href="data:image\/([\w+]+);base64,([^"]+)"/g,(m,ty,b)=>{const k=ty+b.length+b.slice(0,80)+b.slice(-80);
  if(!BL[k]){const bin=atob(b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);BL[k]=URL.createObjectURL(new Blob([u8],{type:'image/'+ty}));const im=new Image();im.src=BL[k];im.decode&&im.decode().catch(()=>{})}
  return 'href="'+BL[k]+'"'})}
-function prepSvg(t){t=blobify(t);t=t.replace(/^[\s\S]*?<svg/,'<svg').replace(/<(div|span|p)(\s[^>]*?)?\/>/g,'<$1$2></$1>');
+function prepSvg(t){t=t.replace(/^[\s\S]*?<svg/,'<svg').replace(/<(div|span|p)(\s[^>]*?)?\/>/g,'<$1$2></$1>');
  const ids=new Set();t.replace(/url\(#([^)]+)\)/g,(m,i)=>ids.add(i));t.replace(/href="#([^"]+)"/g,(m,i)=>ids.add(i));
  t=t.replace(/(id="|url\(#|href="#)([^")]+)/g,(m,p,i)=>ids.has(i)?p+i+'__@':m);
  return t}
@@ -591,6 +591,11 @@ let n=0;const prog=document.getElementById('prog');prog.textContent=`0 / ${files
 Promise.all([Promise.race([Promise.all(["700 10px 'Kakao Big Sans'","800 10px 'Kakao Big Sans'","400 10px 'Kakao Small Sans'","700 10px 'Kakao Small Sans'"].map(f=>document.fonts.load(f,'0123456789분원이용중'))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}),fetch('s/nav_map.svg').then(r=>r.text()).then(t=>{NAVMAP=t.replace(/^[\s\S]*?<svg/,'<svg')})].concat(files.map(f=>fetch(`s/${f}.svg`).then(r=>r.text()).then(t=>{if(/_m$|_u$|^r_loc$/.test(f))t=t.replace(/<foreignObject[^>]*>\s*<div[^>]*backdrop-filter[^>]*?(\/>|>\s*<\/div>)\s*<\/foreignObject>/g,'');
   if(f==='guide_m')t=t.replace(/(<g id="Vector 551 \(Stroke\)"[^>]*>)[\s\S]*?<\/g>/,'$1<path d="M231.606 281.566H264.727Q267.854 281.566 267.854 284.694V330.661" fill="none" stroke="#92949B" stroke-width="5.213"/></g>');
   SVGS[f]=prepSvg(t);n++;prog.textContent=`${n} / ${files.length}`}).catch(()=>{n++})))).then(()=>{
+ /* 사진·지도 이미지는 따로 파일로 — 처음에 한 번 받아서 디코딩해두면 화면 전환이 가벼움 */
+ const urls=[...new Set(Object.values(SVGS).concat(NAVMAP||'').join(' ').match(/s\/i\/[\w.]+/g)||[])];
+ prog.textContent='이미지 준비 중';
+ return Promise.race([Promise.all(urls.map(u=>{const im=new Image();im.src=u;window.__imgs=(window.__imgs||[]).concat(im);return (im.decode?im.decode():new Promise(r=>im.onload=r)).catch(()=>{})})),new Promise(r=>setTimeout(r,6000))]);
+}).then(()=>{
  const l=document.getElementById('load');go('home','fade');l.style.opacity=0;setTimeout(()=>l.remove(),300);
 });
 }
