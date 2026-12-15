@@ -190,7 +190,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797354860';
+const BUILD='1797355140';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -380,19 +380,17 @@ function navAt(s){const{A,B,R,L1,LA}=NV;
 const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if(((yi>p[1])!=(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi))c=!c}return c};
 const ICON_L='<svg viewBox="0 0 26 28"><path d="M9 2 1 10l8 8v-5h8a4 4 0 0 1 4 4v9h4v-9a8 8 0 0 0-8-8H9z" fill="#fff"/></svg>';
 const ICON_S='<svg class="is" viewBox="0 0 24 26" style="opacity:0"><path d="M12 .6c.25 0 .5.1.67.3l6.3 7.9c.3.37.04.92-.44.92h-4.1V25.4H9.57V9.72h-4.1a.56.56 0 0 1-.44-.92L11.33.9c.17-.2.42-.3.67-.3z" fill="#fff"/></svg>';
-/* ===== 진동·소리: 반납 불가 구역 경고 "우웅 우웅 우웅" (빨간 깜박임 3번과 같은 박자) / 이용 종료 잠금 "두루루" =====
+/* ===== 진동·소리: 반납 불가 구역 진입 "톡톡" / 이용 종료 잠금 "두루루" =====
    아이폰 사파리는 웹 진동을 지원하지 않아 같은 박자의 소리로 대신하고, 안드로이드는 실제 진동도 울림 */
 let AC=null;
 const acOn=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}};
 addEventListener('pointerdown',acOn,true);addEventListener('touchend',acOn,true);
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function warnFx(){
- buzz([420,780,360,840,300]);
+function warnFx(){ /* 반납 불가 구역 진입: 가볍게 두 번 "톡톡" (오류처럼 들리지 않게, 들어갈 때 한 번만) */
+ buzz([22,90,22]);
  if(!AC||AC.state!=='running')return;const t0=AC.currentTime+.02;
- [1,.7,.4].forEach((g,i)=>{const t=t0+i*1.2,v=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.32*g,t+.14);v.gain.setValueAtTime(.32*g,t+.42);v.gain.linearRampToValueAtTime(0,t+.72);
-  [[110,'sawtooth'],[55,'sine'],[112,'sine']].forEach(([f,ty])=>{const o=AC.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.06,t+.3);o.frequency.linearRampToValueAtTime(f,t+.72);o.connect(lp);o.start(t);o.stop(t+.75)});
-  lp.connect(v);v.connect(AC.destination)})}
+ [0,.13].forEach((d,i)=>{const t=t0+d,o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.setValueAtTime(1320-i*120,t);o.frequency.exponentialRampToValueAtTime(880-i*80,t+.06);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.28,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+.1)})}
 function lockFx(){
  buzz([18,34,18,34,18,34,70]);
  if(!AC||AC.state!=='running')return;const t0=AC.currentTime+.02;
@@ -490,7 +488,6 @@ function buildNav(){
   const{p,d}=navAt(st);const th=Math.atan2(-d[0],-d[1]);
   const nowRed=!arrived&&NV.zones.some(z=>inPoly(p,z));
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red);if(red){redT=now;warnFx()}}
-  if(red&&!arrived&&now-redT>=13600){redT+=13600;warnFx()} /* 깜박임이 다시 시작될 때마다 같이 */
   if(!cam)cam={x:p[0],y:p[1],t:th};
   cam.x=p[0];cam.y=p[1];let dth=th-cam.t;cam.t+=dth*Math.min(1,dt*7);
   zoom+=(((red?1.18:1)*(arrived?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
