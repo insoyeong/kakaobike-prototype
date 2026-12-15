@@ -12,8 +12,11 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>카카오 T 바이크 프로토타입</title>
 <meta name="claude:search" content="A clickable mobile app prototype of a bike-sharing ride flow, from a home-screen widget through finding, reserving and riding a bike to returning it. Tap buttons and swipe cards to move between full-screen phone screens drawn as vector graphics. Similar to a Figma or ProtoPie prototype viewed on a phone.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
+@font-face{font-family:'Kakao Big Sans';font-weight:700;font-display:swap;src:url(fonts/KakaoBigSans-Bold.woff2) format('woff2')}
+@font-face{font-family:'Kakao Big Sans';font-weight:800;font-display:swap;src:url(fonts/KakaoBigSans-ExtraBold.woff2) format('woff2')}
+@font-face{font-family:'Kakao Small Sans';font-weight:400;font-display:swap;src:url(fonts/KakaoSmallSans-Regular.woff2) format('woff2')}
+@font-face{font-family:'Kakao Small Sans';font-weight:700;font-display:swap;src:url(fonts/KakaoSmallSans-Bold.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#e9ebef,#111214)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none;touch-action:none;font:14px/1.4 -apple-system,system-ui,sans-serif}
@@ -48,7 +51,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .fin .bearw{position:absolute;inset:0;transform-origin:50% 22%;animation:fBear .8s cubic-bezier(.3,1.5,.5,1) .3s both}
 .fin .bearw>.svgi{animation:fFloat 1.6s ease-in-out 1.05s 1}
 .fin .up{animation:fUp .55s cubic-bezier(.2,.8,.2,1) both}
-.fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*304);text-align:center;font:800 calc(var(--u)*41)/calc(var(--u)*46) Pretendard,-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
+.fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*304);text-align:center;font:800 calc(var(--u)*41)/calc(var(--u)*46) 'Kakao Big Sans',-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
 .fin .ps{opacity:0;transition:opacity .25s}
 .fin.counted .pv{animation:none;opacity:0}.fin.counted .ps{opacity:1}
 .fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -59,7 +62,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 @keyframes fUp{from{opacity:0;transform:translateY(3.5%)}to{opacity:1;transform:none}}
 @keyframes fPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 /* ===== 실시간 주행(내비) 화면 ===== */
-.nav{--u:calc(100cqw/402);background:#eef0f3;overflow:hidden;font-family:Pretendard,-apple-system,system-ui,sans-serif}
+.nav{--u:calc(100cqw/402);background:#eef0f3;overflow:hidden;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
 .nav .lay{position:absolute;inset:0;pointer-events:none}
 .nav .world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
 .nav .world>*{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -78,7 +81,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .nav .lbl>div{position:absolute;left:0;top:0;transform:translate(-50%,-13px);display:flex;flex-direction:column;align-items:center;gap:9px;width:170px}
 .nav .lbl i{width:26.5px;height:26.5px;border-radius:50%;display:grid;place-items:center}
 .nav .lbl i svg{width:15px;height:15px}
-.nav .lbl span{font-size:13px;line-height:1.55;font-weight:500;color:#38383D;text-align:center;letter-spacing:-.02em;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.nav .lbl span{font-size:13px;line-height:1.55;font-weight:400;color:#38383D;text-align:center;letter-spacing:-.02em;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .nav .lbl.w span{color:#3D7BE0;font-size:11px}
 /* 상단 카드 (피그마 riding Frame 163 / red Frame 165 그대로 + 바뀌는 값만 글자로) */
 .nav .card .shd{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132);border-radius:calc(var(--u)*12);box-shadow:0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,30,90,.2)}
@@ -90,8 +93,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 .nav .pg1>.svgi{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
 .nav .pg1 .cr{opacity:0}.nav.red .pg1 .cr{opacity:1}
 .nav .pg2 .svgi{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132)}
-.nav .pg1 .t{position:absolute;color:#fff;font-family:Pretendard,-apple-system,system-ui,sans-serif;white-space:nowrap}
+.nav .pg1 .t{position:absolute;color:#fff;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;white-space:nowrap}
 .nav .pr{left:calc(var(--u)*60);top:calc(var(--u)*35);font-size:calc(var(--u)*15);line-height:calc(var(--u)*23);font-weight:400}
+.nav .tm,.nav .ds{font-family:'Kakao Big Sans',-apple-system,system-ui,sans-serif}
 .nav .tm{left:calc(var(--u)*48);top:calc(var(--u)*78);font-size:calc(var(--u)*24);line-height:calc(var(--u)*31);font-weight:700;letter-spacing:-.01em}
 .nav .ds{right:calc(var(--u)*48);top:calc(var(--u)*74);height:calc(var(--u)*38);display:flex;align-items:flex-end}
 .nav .ds .ic{width:calc(var(--u)*24);height:calc(var(--u)*26);margin:0 calc(var(--u)*8) calc(var(--u)*7) 0;position:relative}
@@ -138,7 +142,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797343790';
+const BUILD='1797343866';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -562,7 +566,7 @@ phone.addEventListener('pointerup',e=>{
 /* 미리 불러오기 */
 const files=[...new Set(Object.values(S).flatMap(s=>[s.pz||s.fin?null:s.img,s.blink].filter(Boolean)).concat(['g_base','g_route','r_route','g_sheet','g_top','r_base','r_sheet','r_top','r_btn','r_toast','r_pin','r_loc','char','n_zones','n_bot_g','n_bot_r','n_status','n_bike','n_face','n_face_r','n_arrive','n_bear','n_pen','n_card_g','n_card_r','n_turn','map_m','map_u','guide_m','guide_u','reserved_m','reserved_u','d_bg','d_arc','d_bear','d_title','d_price','d_meta','d_card','d_icons','d_btn','d_chrome']))];
 let n=0;const prog=document.getElementById('prog');prog.textContent=`0 / ${files.length}`;
-Promise.all([fetch('s/nav_map.svg').then(r=>r.text()).then(t=>{NAVMAP=t.replace(/^[\s\S]*?<svg/,'<svg')})].concat(files.map(f=>fetch(`s/${f}.svg`).then(r=>r.text()).then(t=>{if(/_m$|_u$|^r_loc$/.test(f))t=t.replace(/<foreignObject[^>]*>\s*<div[^>]*backdrop-filter[^>]*?(\/>|>\s*<\/div>)\s*<\/foreignObject>/g,'');
+Promise.all([Promise.race([Promise.all(["700 10px 'Kakao Big Sans'","800 10px 'Kakao Big Sans'","400 10px 'Kakao Small Sans'","700 10px 'Kakao Small Sans'"].map(f=>document.fonts.load(f,'0123456789분원이용중'))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}),fetch('s/nav_map.svg').then(r=>r.text()).then(t=>{NAVMAP=t.replace(/^[\s\S]*?<svg/,'<svg')})].concat(files.map(f=>fetch(`s/${f}.svg`).then(r=>r.text()).then(t=>{if(/_m$|_u$|^r_loc$/.test(f))t=t.replace(/<foreignObject[^>]*>\s*<div[^>]*backdrop-filter[^>]*?(\/>|>\s*<\/div>)\s*<\/foreignObject>/g,'');
   if(f==='guide_m')t=t.replace(/(<g id="Vector 551 \(Stroke\)"[^>]*>)[\s\S]*?<\/g>/,'$1<path d="M231.606 281.566H264.727Q267.854 281.566 267.854 284.694V330.661" fill="none" stroke="#92949B" stroke-width="5.213"/></g>');
   SVGS[f]=prepSvg(t);n++;prog.textContent=`${n} / ${files.length}`}).catch(()=>{n++})))).then(()=>{
  const l=document.getElementById('load');go('home','fade');l.style.opacity=0;setTimeout(()=>l.remove(),300);
