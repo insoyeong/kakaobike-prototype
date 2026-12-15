@@ -23,7 +23,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 #sbar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#fff;z-index:50;pointer-events:none}
 html.app,html.app body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 html.app #sbar{display:none}
-html.app [id^="Status Bar"]{display:none} /* 진짜 아이폰 상태바가 있으니 디자인 속 가짜 상태바는 숨김 */
+html.mob #stage{overflow:hidden;background:#fff}
+html.mob #phone{overflow:visible}
+html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indicator"]{display:none} /* 진짜 아이폰 상태바가 있으니 디자인 속 가짜 상태바는 숨김 */
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 /* 폰: 여백 없이 화면을 꽉 채움 — 크기·위치는 아래 fit()이 계산 */
 #phone{position:absolute;left:0;top:0;width:100vw;aspect-ratio:402/874;transform-origin:0 0;overflow:hidden;background:#fff;container-type:size;user-select:none;-webkit-user-select:none}
@@ -34,6 +36,8 @@ html.app [id^="Status Bar"]{display:none} /* 진짜 아이폰 상태바가 있�
 .scr img,.scr .svgi{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .pz{position:absolute;inset:0;transform-origin:0 0;touch-action:none}
 .sb{translate:0 calc(var(--U,0px)*var(--rem,0)*-1)}
+.mid{translate:0 calc(var(--U,0px)*var(--rem,0)*-.5)} /* 화면 길이에 맞춰 가운데 요소는 절반만 이동 */
+.midq{translate:0 calc(var(--U,0px)*var(--rem,0)*-.4)}
 .bblur{position:absolute;pointer-events:none;-webkit-backdrop-filter:blur(calc(var(--u)*3.6));backdrop-filter:blur(calc(var(--u)*3.6))}
 .svgi>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 .hs{position:absolute;border-radius:12px;cursor:pointer;z-index:5}
@@ -145,7 +149,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797344309';
+const BUILD='1797344724';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -154,18 +158,17 @@ const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standal
 const MEAS=document.createElement('div');MEAS.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none';document.body.appendChild(MEAS);
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+/* 진짜 앱처럼: 가로는 폰 폭 그대로(피그마 비율 유지), 위 UI는 위에 / 아래 시트·버튼은 아래에 붙이고 지도는 남는 공간을 채움 */
 function fit(){
- const ps=phone.style,app=isApp();document.documentElement.classList.toggle('app',app);
- if(!app&&innerWidth>=600){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
- let vw,vh,y0=0,topCut=54;
- if(app){const b=MEAS.getBoundingClientRect();vw=b.width;vh=b.height;topCut=0} /* 앱: 화면 맨 위부터 끝까지 그대로, 디자인도 0부터 */
- else{const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;y0=sa;vw=innerWidth;vh=innerHeight-sa}
- let u=vw/402,left=0,top=0,rem=0,need=874-vh/u;
- if(need<0){u=vh/874;left=(vw-402*u)/2}
- else{const tc=Math.min(need,topCut);need-=tc;const bc=Math.min(need,34);need-=bc;top=-tc;rem=need;
-  if(rem>150){rem=150;u=vh/(874-tc-34-150);left=(vw-402*u)/2}}
- REM=rem;ps.width=402*u+'px';ps.height=874*u+'px';ps.left=left+'px';ps.top=(y0+top*u)+'px';ps.transform='';
- phone.style.setProperty('--rem',rem);phone.style.setProperty('--U',u+'px')}
+ const ps=phone.style,app=isApp(),de=document.documentElement;de.classList.toggle('app',app);
+ const mob=app||innerWidth<600;de.classList.toggle('mob',mob);
+ if(!mob){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
+ let vw,vh,y0=0,topCut;
+ if(app){const b=MEAS.getBoundingClientRect();vw=b.width;vh=b.height;topCut=0}      /* 홈 화면 앱: 상태바 뒤까지 화면 전체 */
+ else{const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;y0=sa;vw=innerWidth;vh=innerHeight-sa;topCut=54} /* 사파리: 진짜 상태바 아래부터라 가짜 상태바 자리는 뺌 */
+ const u=vw/402,Hs=vh/u,D=874-topCut-Hs; /* D>0: 화면이 짧아 아래 UI를 위로 / D<0: 길어서 아래로 */
+ REM=D;ps.width=vw+'px';ps.height=874*u+'px';ps.left='0px';ps.top=(y0-topCut*u)+'px';ps.transform='';
+ phone.style.setProperty('--rem',D);phone.style.setProperty('--U',u+'px')}
 fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});visualViewport&&visualViewport.addEventListener('resize',fit);
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
 const SVGS={};let SVGN=0;
@@ -340,8 +343,8 @@ function buildNav(){
    <div class="dest" style="left:${NV.D[0]}px;top:${NV.D[1]}px"><div>단국대학교 정문</div></div>
  </div></div>
  <div class="tint"></div>
- ${SV('char','char full')}
- ${SV('n_bear','bear','inset:auto;left:calc(var(--u)*156);top:calc(var(--u)*506);width:calc(var(--u)*108);height:calc(var(--u)*108)')}
+ ${SV('char','char full mid')}
+ ${SV('n_bear','bear mid','inset:auto;left:calc(var(--u)*156);top:calc(var(--u)*506);width:calc(var(--u)*108);height:calc(var(--u)*108)')}
  <div class="pause sb">일시정지 중 · 다시 누르면 이어서 달려요</div>
  ${SV('n_bot_g','bot g full sb')}${SV('n_bot_r','bot r full sb')}
  ${SV('n_status','full')}
@@ -392,7 +395,7 @@ function buildNav(){
   cam.x=p[0];cam.y=p[1];let dth=th-cam.t;cam.t+=dth*Math.min(1,dt*7);
   zoom+=(((red?1.18:1)*(arrived?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
-  world.style.transform=`translate(${NV.C[0]*u}px,${NV.C[1]*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
+  world.style.transform=`translate(${NV.C[0]*u}px,${(NV.C[1]-REM*.5)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
   const base=(red?1.18:1)*(arrived?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
   const ct=`rotate(${-cam.t}rad) scale(${zk})`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('r',6*zk);dc.setAttribute('stroke-width',3*zk)}
@@ -507,8 +510,8 @@ function panZoom(el,pz,cfg){
 function buildDone(){
  const el=document.createElement('div');el.className='scr fin';el.dataset.id='done';
  const up=(n,d)=>SV(n,'up',`animation-delay:${d}s`);
- el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="bearw">${SV('d_bear')}</div>
-  ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}<div class="sb" style="position:absolute;inset:0;pointer-events:none">${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}</div>`;
+ el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="midq" style="position:absolute;inset:0;pointer-events:none"><div class="bearw">${SV('d_bear')}</div>
+  ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}</div><div class="sb" style="position:absolute;inset:0;pointer-events:none">${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}</div>`;
  const h=document.createElement('div');h.className='hs sb';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
  /* 요금 올라가기 */
  const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=1250;
