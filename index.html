@@ -63,7 +63,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .fin .up{animation:fUp .55s cubic-bezier(.2,.8,.2,1) both}
 .fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*304);text-align:center;font:800 calc(var(--u)*41)/calc(var(--u)*46) 'Kakao Big Sans',-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
 .fin .ps{opacity:0;transition:opacity .25s}
-.fin.counted .pv{animation:none;opacity:0}.fin.counted .ps{opacity:1}
+.fin.counted .pv{animation:none} /* 금액은 다른 화면과 같은 숫자로 글자 그대로 둠 (피그마 금액 이미지는 안 씀) */
 .fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes fBg{from{opacity:0}to{opacity:1}}
 @keyframes fArc{from{transform:translateY(45%)}to{transform:none}}
@@ -182,7 +182,7 @@ const W=402,H=874;
 /* 화면별 이미지와 핫스팟 [x,y,w,h, 이동할 화면, 전환, 제스처] */
 const S={
  home:{top:'#2a2a2a',bot:'#2d5bb5',img:'home',z:1.15,hs:[[27,106,160,151,'map','open']]},
- map:{img:'map',pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:300,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[14.5,782.5,373,56,'off']]},
+ map:{img:'map',fix:inn=>inn.querySelectorAll('.svgi:not(.pz .svgi) svg').forEach(sv=>{svgPatch(sv,[98,696,160,20],0,{x:101,y:710.5,size:15,w:700,fill:'#4A4F58',t:`${TRIP.arrive} 도착예정`})}),pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:300,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[14.5,782.5,373,56,'off']]},
  guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],split:170,blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[297,696,52,52,'photo'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'off']]},
  reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605],split:170,blur:[0,0,402,138.5],st:['Vector 550','Vector 552'],each:['Route arrows'],mk:[['Ellipse 722'],['Ellipse 723'],['Ellipse 724'],['Group 51','b']]},hs:[[16,67,44,44,'guide','back'],[18,670,80,80,'photo',10],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
  riding:{nav:1,hs:[]},
@@ -190,7 +190,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797354240';
+const BUILD='1797354650';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -248,6 +248,7 @@ function build(id){
  s.hs.forEach((a,i)=>{const d=document.createElement('div');d.className='hs'+(a[4]==='off'?' off':'')+(s.pz&&s.pz.split&&a[1]>s.pz.split?' sb':'');
   Object.assign(d.style,{left:pct(a[0],W),top:pct(a[1],H),width:pct(a[2],W),height:pct(a[3],H)});
   d.dataset.i=i;inn.appendChild(d)});
+ if(s.fix)s.fix(inn);
  if(s.walk)startWalk(inn);
  if(s.pz)panZoom(el,inn.querySelector('.pz'),s.pz);
  return el;
@@ -400,6 +401,16 @@ function lockFx(){
  const t=t0+.26,o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(70,t+.16);
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.5,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+.25)}
 
+/* 피그마 SVG에 박혀 있는 숫자를 화면끼리 맞추기: 그 자리의 윤곽선 글자를 지우고 글자를 새로 씀 (SVG 좌표 그대로) */
+const SVGNS='http://www.w3.org/2000/svg';
+function svgPatch(svg,r,bg,o){if(!svg)return null;
+ if(r){const kill=()=>{if(!svg.isConnected)return requestAnimationFrame(kill);let n=0;svg.querySelectorAll('path,circle,ellipse,rect').forEach(p=>{let b;try{b=p.getBBox()}catch(e){return}if(b.width&&b.x>=r[0]&&b.y>=r[1]&&b.x+b.width<=r[0]+r[2]&&b.y+b.height<=r[1]+r[3]){p.remove();n++}});if(!n&&!kill.tried){kill.tried=1;setTimeout(kill,300)}};kill()} /* 그 자리의 피그마 글자(윤곽선)만 지움 */
+ const t=document.createElementNS(SVGNS,'text');t.setAttribute('x',o.x);t.setAttribute('y',o.y);t.setAttribute('text-anchor',o.a||'start');t.setAttribute('fill',o.fill);
+ t.setAttribute('style',`font-family:${o.big?"'Kakao Big Sans'":"'Kakao Small Sans'"},-apple-system,system-ui,sans-serif;font-size:${o.size}px;font-weight:${o.w||400};letter-spacing:-.01em`);
+ t.textContent=o.t;svg.appendChild(t);return t}
+/* 모든 화면이 같은 숫자를 쓰도록 한 곳에 모음: 요금 = 잠금해제 500원 + 분당 150원 */
+const TRIP={startMin:4,endMin:18,arrive:'12:32',fee:m=>500+150*m};
+
 function buildNav(){
  const el=document.createElement('div');el.className='scr nav';el.dataset.id='riding';
  el.innerHTML=`
@@ -435,9 +446,16 @@ function buildNav(){
  const lbls=el.querySelectorAll('.lbl');
  const q=c=>el.querySelector(c),world=q('.world'),ro=q('.ro'),ri=q('.ri'),chev=[...el.querySelectorAll('.chev path')],dest=q('.dest'),dc=q('.dc'),tm=q('.tm'),dsb=q('.ds b'),ic=q('.ic'),fill=q('.bar .f'),faces=el.querySelectorAll('.bar .svgi'),pr=q('.pr'),pages=q('.pages');
  const hs=(x,y,w,h,fn)=>{const d=document.createElement('div');d.className='nhs'+(y>500?' sb':'');Object.assign(d.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)});d.addEventListener('pointerup',e=>{e.stopPropagation();fn(e)});el.appendChild(d);return d};
+ /* 숫자 맞추기: 도착 카드 요금·시간, 하단 시트 남은 거리, 과태료 팝업의 반납 가능 구역까지 거리 */
+ {const sv=q('.arr svg');svgPatch(sv,[248,78,126,58],'#046AF5',{x:366,y:101,a:'end',size:19,w:700,big:1,fill:'#fff',t:`요금 ${TRIP.fee(TRIP.endMin).toLocaleString('ko-KR')}원`});
+  svgPatch(sv,null,null,{x:366,y:127,a:'end',size:16,fill:'#fff',t:`${TRIP.endMin}분 이용`})}
+ const sheetT=[q('.bot.g svg'),q('.bot.r svg')].map(sv=>svgPatch(sv,[14,744,240,21],'#FAFBFB',{x:18.5,y:759.5,size:14.5,fill:'#8A909C',t:''})).filter(Boolean);
+ svgPatch(q('.pen svg'),[60,678,290,44],0,{x:201,y:695,a:'middle',size:15.5,fill:'#4A4F58',t:'이 위치에서 반납하면 과태료가 부과돼요.'});
+ const penT=svgPatch(q('.pen svg'),null,0,{x:201,y:715,a:'middle',size:15.5,fill:'#4A4F58',t:''});
+ const zoneAhead=()=>{let s2=st;while(s2<NV.T&&NV.zones.some(z=>inPoly(navAt(s2).p,z)))s2+=2;return Math.max(10,Math.round((s2-st)*NV.m/10)*10)};
  let redT=0,st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
- const hEnd=hs(205,781,179,56,()=>{if(pop)return;if(arrived)return go('done','fade');if(red){pop=true;el.classList.add('pop');return}arrive()});
+ const hEnd=hs(205,781,179,56,()=>{if(pop)return;if(arrived)return go('done','fade');if(red){if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop');return}arrive()});
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
  const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>{lockFx();go('done','fade')})];
  pBtns.forEach(b=>b.style.display='none');
@@ -496,8 +514,9 @@ function buildNav(){
   const rem=NV.T-st;q('.rt').style.opacity=arrived?0:1;
   /* 카드 값 */
   const k=st/NV.T,turnAt=NV.L1+NV.LA/2;
-  tm.textContent=`${Math.floor(4+4*k)}분 이용 중`;
-  pr.textContent=(Math.round((2000+400*k)/100)*100).toLocaleString('ko-KR')+'원';
+  const mins=Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*k);tm.textContent=`${mins}분 이용 중`;
+  pr.textContent=TRIP.fee(mins).toLocaleString('ko-KR')+'원';
+  if(sheetT[0]&&now-(+sheetT[0].dataset.t||0)>=1000){const r=Math.max(10,Math.round((NV.T-st)*NV.m/50)*50),tx=`목적지 근처 반납 지역 · ${r}m`;sheetT.forEach(t=>{t.dataset.t=now;if(t.textContent!==tx)t.textContent=tx})}
   const before=st<turnAt,dist=Math.max(0,Math.round(((before?turnAt:NV.T)-st)*NV.m));
   const wantIc=before?'L':'S';if(ic.dataset.k!==wantIc){ic.dataset.k=wantIc;ic.querySelector('.il').style.opacity=before?1:0;ic.querySelector('.is').style.opacity=before?0:1}
   /* 남은 거리: 실제 내비처럼 1초에 한 번만 갱신, 75m 이상은 50m 단위, 가까워지면 50m → 20m 두 단계만 (초 단위 카운트다운처럼 안 보이게) */
@@ -605,7 +624,7 @@ function buildDone(){
   ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}</div><div class="sb" style="position:absolute;inset:0;pointer-events:none">${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}</div>`;
  const h=document.createElement('div');h.className='hs sb';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
  /* 요금 올라가기 */
- const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=1250;
+ const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=TRIP.fee(TRIP.endMin);
  const cnt=now=>{const k=Math.min(1,Math.max(0,(now-T0)/DUR)),e=1-Math.pow(1-k,3);pv.textContent=(Math.round(END*e/10)*10).toLocaleString('ko-KR')+'원';
   if(k<1)requestAnimationFrame(cnt);else setTimeout(()=>el.classList.add('counted'),250)};
  requestAnimationFrame(cnt);
