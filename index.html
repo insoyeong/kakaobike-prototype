@@ -134,22 +134,22 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 </style>
 </head>
 <body>
-<div id="sbar"></div><div id="stage"><div id="phone"><div id="load"><div>불러오는 중…<b id="prog">0 / 12</b></div></div></div></div>
+<div id="stage"><div id="phone"><div id="load"><div>불러오는 중…<b id="prog">0 / 12</b></div></div></div></div>
 <script>
 {
 const W=402,H=874;
 /* 화면별 이미지와 핫스팟 [x,y,w,h, 이동할 화면, 전환, 제스처] */
 const S={
- home:{img:'home',z:1.15,hs:[[27,106,160,151,'map','open']]},
+ home:{top:'#2a2a2a',bot:'#000',img:'home',z:1.15,hs:[[27,106,160,151,'map','open']]},
  map:{img:'map',pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:300,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[16,784,370,53,'riding','push']]},
  guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],split:170,blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[297,696,52,52,'photo'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'riding','push']]},
  reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605],split:170,blur:[0,0,402,138.5],st:['Vector 550','Vector 552'],each:['Route arrows'],mk:[['Ellipse 722'],['Ellipse 723'],['Ellipse 724'],['Group 51','b']]},hs:[[16,67,44,44,'guide','back'],[18,670,80,80,'photo',10],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
  riding:{nav:1,hs:[]},
- done:{img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
+ done:{top:'#FFF4BE',img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797345061';
+const BUILD='1797345995';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -159,17 +159,24 @@ const MEAS=document.createElement('div');MEAS.style.cssText='position:fixed;inse
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 /* 진짜 앱처럼: 가로는 폰 폭 그대로(피그마 비율 유지), 위 UI는 위에 / 아래 시트·버튼은 아래에 붙이고 지도는 남는 공간을 채움 */
+/* 오토 레이아웃처럼: 배경(지도·시트)은 화면 맨 위~맨 아래까지 늘리고,
+   위 버튼은 상태바 바로 아래, 아래 버튼은 홈 바/주소창 바로 위에 붙임. 가로는 폰 폭 그대로(비율 유지) */
+const SAB=document.createElement('div');SAB.style.cssText='position:fixed;bottom:0;left:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';document.body.appendChild(SAB);
 function fit(){
  const ps=phone.style,app=isApp(),de=document.documentElement;de.classList.toggle('app',app);
  const mob=app||innerWidth<600;de.classList.toggle('mob',mob);
  if(!mob){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
- let vw,vh,y0=0,topCut;
- if(app){const b=MEAS.getBoundingClientRect();vw=b.width;vh=b.height;topCut=0}      /* 홈 화면 앱: 상태바 뒤까지 화면 전체 */
- else{const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;y0=sa;vw=innerWidth;vh=innerHeight-sa;topCut=54} /* 사파리: 진짜 상태바 아래부터라 가짜 상태바 자리는 뺌 */
- const u=vw/402,Hs=vh/u,D=874-topCut-Hs; /* D>0: 화면이 짧아 아래 UI를 위로 / D<0: 길어서 아래로 */
- REM=D;ps.width=vw+'px';ps.height=874*u+'px';ps.left='0px';ps.top=(y0-topCut*u)+'px';ps.transform='';
+ const box=MEAS.getBoundingClientRect(),vv=window.visualViewport;
+ const W0=box.width||innerWidth,Hfull=box.height||innerHeight;
+ const T=parseFloat(getComputedStyle(SAP).paddingTop)||0,Bi=parseFloat(getComputedStyle(SAB).paddingBottom)||0;
+ const u=W0/402;
+ const topY=Math.max(T,0);                                   /* 위 버튼이 붙는 선(상태바 아래) */
+ let botY=Hfull-Math.max(0,Bi-34*u);                          /* 아래 버튼 선: 홈 바 자리(34)는 디자인에 이미 있음 */
+ if(!app&&vv&&vv.height)botY=Math.min(botY,vv.height+(vv.offsetTop||0)+34*u*0); /* 사파리: 주소창에 안 가리게 */
+ const Hs=(botY-topY)/u,D=874-54-Hs;                         /* 디자인 54~874 를 topY~botY 에 */
+ REM=D;ps.width=W0+'px';ps.height=874*u+'px';ps.left='0px';ps.top=(topY-54*u)+'px';ps.transform='';
  phone.style.setProperty('--rem',D);phone.style.setProperty('--U',u+'px')}
-fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});visualViewport&&visualViewport.addEventListener('resize',fit);
+window.__fit={SAP,SAB,fit};fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});visualViewport&&visualViewport.addEventListener('resize',fit);
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
 const SVGS={};let SVGN=0;
 const BL={};
@@ -213,6 +220,7 @@ const T={ // [in-from, out-to, ms]
 };
 function go(id,kind='fade'){
  if(busy||!S[id])return;
+ {const st=document.getElementById('stage');if(st)st.style.background=!document.documentElement.classList.contains('mob')?'':`linear-gradient(${S[id].top||'#fff'} 50%,${S[id].bot||'#fff'} 50%)`} /* 화면 위·아래 끝 색을 이어서 칠함 */
  if(cur&&cur._pzReset&&!cur._pzDone){busy=true;cur._pzReset().then(()=>{busy=false;cur._pzDone=1;go(id,kind)});return}
  if(S[id].char&&!(cur&&S[cur.dataset.id].char))rideStart=performance.now();
  if(kind==='zoom'&&cur&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return zoomGo(id);
