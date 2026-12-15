@@ -91,7 +91,8 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .char,.nav .bear{position:absolute;transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .nav .bear{opacity:0;transform:scale(.6)}
 .nav.arrived .char{opacity:0}.nav.arrived .bear{opacity:1;transform:none}
-.nav .bot{transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.nav .bot{box-shadow:0 calc(var(--u)*24) 0 #fff;transition:opacity .45s,transform .62s cubic-bezier(.3,1.28,.5,1) .04s} /* 복귀: 살짝 넘쳤다가 자리 잡는 쫀득한 스프링 */
+.nav.col .bot{transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.2,1)}
 /* 지도 보기 모드: 화면을 움직이면 위 카드·아래 시트가 살짝 숨음 (피그마 '이용 중 _ 과태료 안내-5') */
 .nav .stat{z-index:3}
 .nav .bot g[id="Emergency"]{transition:opacity .25s}
@@ -131,7 +132,8 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 /* 상단 카드 (피그마 riding Frame 163 / red Frame 165 그대로 + 바뀌는 값만 글자로) */
 .nav .card .shd{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132);border-radius:calc(var(--u)*12);box-shadow:0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,30,90,.2)}
 .nav .card .clip{position:absolute;inset:0;overflow:hidden;clip-path:inset(calc(var(--u)*28) calc(var(--u)*30) calc(var(--u)*40) calc(var(--u)*30) round calc(var(--u)*12))}
-.nav .card{position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*34);width:calc(var(--u)*426);height:calc(var(--u)*200);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.nav .card{position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*34);width:calc(var(--u)*426);height:calc(var(--u)*200);transition:opacity .35s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+.nav.col .card{transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .nav .pages{position:absolute;inset:0;display:flex;width:200%;transition:transform .5s cubic-bezier(.4,0,.15,1)}
 .nav .pages>*{position:relative;width:50%;height:100%;flex:none}
 .nav .pages>.pg2{margin-left:calc(var(--u)*-60)}
@@ -187,7 +189,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797350097';
+const BUILD='1797350334';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -425,7 +427,7 @@ function buildNav(){
  /* 주행 중 지도 확대·축소 (두 손가락 / 휠 / 두 번 탭) — 캐릭터 중심 유지 */
  let uz=1,pinching=false;const PP=new Map();let pz0=null,lastTap=0;
  const ptU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
- let col=false,colT=0,mv0=null,mvL=null,panX=0,panY=0; /* 손가락으로 지도 끌기: 화면 기준 이동량 */
+ let col=false,colT=0,mv0=null,mvL=null,panX=0,panY=0,pvX=0,pvY=0; /* 손가락으로 지도 끌기: 화면 기준 이동량 */
  const chEl=el.querySelector('.char');chEl.style.transition='opacity .45s';
  const setCol=v=>{if(v===col)return;col=v;el.classList.toggle('col',v)};
  const relax=(ms=1000)=>{clearTimeout(colT);colT=setTimeout(()=>{PP.clear();mv0=mvL=null;pz0=null;pinching=false;setCol(false)},ms)}; /* 지도를 안 만진 지 1초 뒤 원래대로 (구역과 관계없이) */
@@ -452,7 +454,7 @@ function buildNav(){
   cam.x=p[0];cam.y=p[1];let dth=th-cam.t;cam.t+=dth*Math.min(1,dt*7);
   zoom+=(((red?1.18:1)*(arrived?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
-  if(!col&&!PP.size&&(panX||panY)){const k=Math.min(1,dt*10);panX-=panX*k;panY-=panY*k;if(Math.hypot(panX,panY)<.3)panX=panY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
+  if(!col&&!PP.size&&(panX||panY||pvX||pvY)){const K=110,C=15;pvX+=(-K*panX-C*pvX)*dt;pvY+=(-K*panY-C*pvY)*dt;panX+=pvX*dt;panY+=pvY*dt;if(Math.hypot(panX,panY)<.3&&Math.hypot(pvX,pvY)<3)panX=panY=pvX=pvY=0}else if(col){pvX=pvY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
   chEl.style.transform=panX||panY?`translate(${panX*u}px,${panY*u}px)`:'';
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
   const base=(red?1.18:1)*(arrived?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
