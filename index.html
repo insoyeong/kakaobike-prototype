@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="카카오T바이크">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,6 +21,9 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none;touch-action:none;font:14px/1.4 -apple-system,system-ui,sans-serif}
 #sbar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#fff;z-index:50;pointer-events:none}
+html.app,html.app body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html.app #sbar{display:none}
+html.app [id^="Status Bar"]{display:none} /* 진짜 아이폰 상태바가 있으니 디자인 속 가짜 상태바는 숨김 */
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 /* 폰: 여백 없이 화면을 꽉 채움 — 크기·위치는 아래 fit()이 계산 */
 #phone{position:absolute;left:0;top:0;width:100vw;aspect-ratio:402/874;transform-origin:0 0;overflow:hidden;background:#fff;container-type:size;user-select:none;-webkit-user-select:none}
@@ -142,28 +145,35 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797343866';
+const BUILD='1797344309';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
 let REM=0;const SAP=document.createElement('div');SAP.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(SAP);
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const MEAS=document.createElement('div');MEAS.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none';document.body.appendChild(MEAS);
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 function fit(){
- const vw=innerWidth,ps=phone.style;
- if(vw>=600){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
- const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;
- /* 홈 화면 앱: 화면 맨 위(상태바 밑)부터 그려지므로 상태바 높이만큼 내려서 시작 */
- const y0=sa,vh=innerHeight-sa; /* 실제로 보이는 영역(상태바 아래 ~ 화면 끝)만 기준으로 */
+ const ps=phone.style,app=isApp();document.documentElement.classList.toggle('app',app);
+ if(!app&&innerWidth>=600){ps.width=ps.height=ps.left=ps.top='';REM=0;phone.style.setProperty('--rem',0);phone.style.setProperty('--U',(phone.clientWidth/402)+'px');return}
+ let vw,vh,y0=0,topCut=54;
+ if(app){const b=MEAS.getBoundingClientRect();vw=b.width;vh=b.height;topCut=0} /* 앱: 화면 맨 위부터 끝까지 그대로, 디자인도 0부터 */
+ else{const sa=parseFloat(getComputedStyle(SAP).paddingTop)||0;y0=sa;vw=innerWidth;vh=innerHeight-sa}
  let u=vw/402,left=0,top=0,rem=0,need=874-vh/u;
  if(need<0){u=vh/874;left=(vw-402*u)/2}
- else{const tc=Math.min(need,54);need-=tc;const bc=Math.min(need,34);need-=bc;top=-tc;rem=need; /* 가짜 상태바 → 홈 바 순서로 자르고, 남으면 아래 UI를 위로 당김(비율 유지) */
-  if(rem>150){rem=150;u=vh/(874-88-150);left=(vw-402*u)/2}}
+ else{const tc=Math.min(need,topCut);need-=tc;const bc=Math.min(need,34);need-=bc;top=-tc;rem=need;
+  if(rem>150){rem=150;u=vh/(874-tc-34-150);left=(vw-402*u)/2}}
  REM=rem;ps.width=402*u+'px';ps.height=874*u+'px';ps.left=left+'px';ps.top=(y0+top*u)+'px';ps.transform='';
  phone.style.setProperty('--rem',rem);phone.style.setProperty('--U',u+'px')}
-fit();addEventListener('resize',fit);visualViewport&&visualViewport.addEventListener('resize',fit);
+fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});visualViewport&&visualViewport.addEventListener('resize',fit);
 /* SVG를 그림(img)이 아니라 페이지에 직접 그려서 어느 브라우저에서도 벡터로 선명하게 */
 const SVGS={};let SVGN=0;
-function prepSvg(t){t=t.replace(/^[\s\S]*?<svg/,'<svg').replace(/<(div|span|p)(\s[^>]*?)?\/>/g,'<$1$2></$1>');
+const BL={};
+function blobify(t){return t.replace(/href="data:image\/([\w+]+);base64,([^"]+)"/g,(m,ty,b)=>{const k=ty+b.length+b.slice(0,80)+b.slice(-80);
+ if(!BL[k]){const bin=atob(b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);BL[k]=URL.createObjectURL(new Blob([u8],{type:'image/'+ty}));const im=new Image();im.src=BL[k];im.decode&&im.decode().catch(()=>{})}
+ return 'href="'+BL[k]+'"'})}
+function prepSvg(t){t=blobify(t);t=t.replace(/^[\s\S]*?<svg/,'<svg').replace(/<(div|span|p)(\s[^>]*?)?\/>/g,'<$1$2></$1>');
  const ids=new Set();t.replace(/url\(#([^)]+)\)/g,(m,i)=>ids.add(i));t.replace(/href="#([^"]+)"/g,(m,i)=>ids.add(i));
  t=t.replace(/(id="|url\(#|href="#)([^")]+)/g,(m,p,i)=>ids.has(i)?p+i+'__@':m);
  return t}
