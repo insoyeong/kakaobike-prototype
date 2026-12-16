@@ -169,6 +169,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .lbl i{width:26.5px;height:26.5px;border-radius:50%;display:grid;place-items:center}
 .nav .lbl i svg{width:15px;height:15px}
 .nav .lbl span{font-size:13px;line-height:1.55;font-weight:400;color:#38383D;text-align:center;letter-spacing:-.02em;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.nav .lbl.d i{width:30px;height:34px;border-radius:0;margin-bottom:-4px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}.nav .lbl.d i svg{width:30px;height:30px}.nav .lbl.d span{color:#1F2A44;font-size:14.5px;line-height:1.45} /* 목적지(단국대학교 죽전캠퍼스): 파란 핀 */
 .nav .lbl.w span{color:#3D7BE0;font-size:11px}
 /* 상단 카드 (피그마 riding Frame 163 / red Frame 165 그대로 + 바뀌는 값만 글자로) */
 .nav .card .shd{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*28);width:calc(var(--u)*366);height:calc(var(--u)*132);border-radius:calc(var(--u)*12);box-shadow:0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,30,90,.2)}
@@ -197,7 +198,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 
 .nav .arr{position:absolute;inset:0;width:100%;height:auto;aspect-ratio:402/464;opacity:0;transform:translateY(calc(var(--u)*-30)) scale(.96);transform-origin:50% 10%;transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nav.arrived .arr{opacity:1;transform:none}.nav.arrived .card{opacity:0;transform:translateY(calc(var(--u)*-10))}
-.nav .dest{position:absolute;transform-origin:0 0;transition:opacity .3s}.nav.arrived .dest{opacity:0}
+.nav .dest{position:absolute;transform-origin:0 0;transition:opacity .3s}.nav.arrived .dest,.nav.near .dest{opacity:0}
 .nav .zmk{position:absolute;transform-origin:0 0;opacity:0;transition:opacity .3s}.nav.guide .zmk{opacity:1}.nav.guide .dest{opacity:0} /* 길 안내 중: 원래 목적지는 숨기고 반납 가능 구역 표시 */
 .nav .zmk>div{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;display:flex;align-items:center;gap:4px;background:#006CF4;color:#fff;font-weight:700;font-size:12px;padding:5px 9px 5px 6px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .nav .zmk svg{width:14px;height:14px}
@@ -268,7 +269,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797442606';
+const BUILD='1797444061';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -445,11 +446,11 @@ function cardGo(id){
 
 /* ===================== 실시간 주행(내비) ===================== */
 let NAVMAP='';
-const NAVLBL=[["힐스테이트아파트", 424.5, 495], ["내대지마을 푸르지오아파트", 297.5, 444.5], ["용인죽전동부 센트레빌아파트", 296.5, 236.5], ["암중학교", 140.5, -8.5], ["현암초등학교", 121, 251.5], ["성현마을주공 3단지아파트", -70.5, 252.5], ["성현마을반도 유보라아파트", -160.5, 78.5], ["성현마을우미 이노스빌아파트", -320.5, 302.5], ["비발디공원", -285.5, 539.5], ["대지고등학교3동", -396.5, 158], ["몬예마을 파크아파트", -535.5, 25], ["예덴교회", -740.5, 7.5], ["단국대학교 죽전캠퍼스", -452, 408], ["대지초등학교", 574.5, -251.5], ["꽃메마을 현대홈타운", 566.5, 1094], ["대지산공원", 495.5, 813], ["대지공원", 30.5, 1046.5], ["새터마을 힐스테이트", 26.5, -614], ["도담마을 아이파크", -459.5, -595.5], ["꽃메마을 동아솔레시티", -681.5, 1093.5], ["죽전e편한세상 아파트", -1123.5, -153.5], ["벽산블루밍 아파트", -1167.5, 1094], ["대지마을 성원상떼빌", 885.5, 209], ["보정동카페거리", -1513.5, 501.5], ["탄천", -159.5, 1366.5]];
-const LBLI={s:['#4A9DE6','<path d="M5 .4 9.7 4.1v7H.3v-7z" fill="#fff"/><rect x="3.65" y="6.8" width="2.7" height="4.3" fill="#4A9DE6"/>'],a:['#C8A574','<rect x="1" y=".4" width="8" height="10.2" rx=".7" fill="#fff"/><path d="M2.3 1.7h2v1.4h-2zm3.4 0h2v1.4h-2zM2.3 4.4h2v1.4h-2zm3.4 0h2v1.4h-2zM4 7.1h2v3.5H4z" fill="#C8A574"/>'],p:['#3FA85B','<path d="M5 1 2 5h2L2 8h2.5v1h1V8H8L6 5h2z" fill="#fff"/>']};
-const lblType=n=>/학교|캠퍼스/.test(n)?'s':/공원/.test(n)?'p':n==='탄천'?'w':'a';
+const NAVLBL=[["힐스테이트아파트", 424.5, 495], ["내대지마을 푸르지오아파트", 297.5, 444.5], ["용인죽전동부 센트레빌아파트", 296.5, 236.5], ["암중학교", 140.5, -8.5], ["현암초등학교", 121, 251.5], ["성현마을주공 3단지아파트", -70.5, 252.5], ["성현마을반도 유보라아파트", -160.5, 78.5], ["성현마을우미 이노스빌아파트", -320.5, 302.5], ["비발디공원", -285.5, 539.5], ["대지고등학교3동", -396.5, 158], ["몬예마을 파크아파트", -535.5, 25], ["예덴교회", -740.5, 7.5], ["단국대학교 죽전캠퍼스", -545, 446], ["대지초등학교", 574.5, -251.5], ["꽃메마을 현대홈타운", 566.5, 1094], ["대지산공원", 495.5, 813], ["대지공원", 30.5, 1046.5], ["새터마을 힐스테이트", 26.5, -614], ["도담마을 아이파크", -459.5, -595.5], ["꽃메마을 동아솔레시티", -681.5, 1093.5], ["죽전e편한세상 아파트", -1123.5, -153.5], ["벽산블루밍 아파트", -1167.5, 1094], ["대지마을 성원상떼빌", 885.5, 209], ["보정동카페거리", -1513.5, 501.5], ["탄천", -159.5, 1366.5]];
+const LBLI={d:['none','<path d="M5 0C2.4 0 .6 1.9.6 4.3c0 3 3.3 5.2 4.1 5.6.2.1.4.1.6 0 .8-.4 4.1-2.6 4.1-5.6C9.4 1.9 7.6 0 5 0z" fill="#0B6CF2"/><circle cx="5" cy="4.2" r="1.6" fill="#fff"/>'],s:['#4A9DE6','<path d="M5 .4 9.7 4.1v7H.3v-7z" fill="#fff"/><rect x="3.65" y="6.8" width="2.7" height="4.3" fill="#4A9DE6"/>'],a:['#C8A574','<rect x="1" y=".4" width="8" height="10.2" rx=".7" fill="#fff"/><path d="M2.3 1.7h2v1.4h-2zm3.4 0h2v1.4h-2zM2.3 4.4h2v1.4h-2zm3.4 0h2v1.4h-2zM4 7.1h2v3.5H4z" fill="#C8A574"/>'],p:['#3FA85B','<path d="M5 1 2 5h2L2 8h2.5v1h1V8H8L6 5h2z" fill="#fff"/>']};
+const lblType=n=>/캠퍼스/.test(n)?'d':/학교/.test(n)?'s':/공원/.test(n)?'p':n==='탄천'?'w':'a';
 
-const NV={C:[202.5,522],A:[202.5,530],B:[202.5,348.5],D:[-450,348.5],R:16,v:66, /* v: 주행 속도(클수록 빠름) */m:.45,
+const NV={C:[202.5,522],A:[202.5,530],B:[202.5,348.5],D:[-450,348.5],R:16,v:66, /* v: 주행 속도(클수록 빠름) */m:.45,gap:102, /* gap: 목적지 근처 도착 — 경로 끝 점 조금 앞에서 멈춤 (피그마 '목적지 근처 도착') */
  zones:[[[48,-7],[376,-7],[376,359],[48,359]],[[-1,471.5],[94.5,471.5],[193,605.5],[193,876.5],[-1,876.5]]]};
 NV.L1=NV.A[1]-NV.B[1]-NV.R;NV.LA=Math.PI/2*NV.R;NV.L2=(NV.B[0]-NV.R)-NV.D[0];NV.T=NV.L1+NV.LA+NV.L2;
 function navAt(s){const{A,B,R,L1,LA}=NV;
@@ -630,14 +631,14 @@ function buildNav(){
  /* 버튼 */
  const hbw=document.createElement('div');hbw.className='hbw sb';Object.assign(hbw.style,{left:pct(205,W),top:pct(781,H),width:pct(179,W),height:pct(56,H)});el.appendChild(hbw);
  makeHold(hbw,()=>{paused=true;if(gd)GDONE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T),km:Math.max(.1,2.4*st/NV.T)}; /* 반납 가능 구역 안내로 반납: 그때까지 요금·시간, 도착한 장소 */lockFx(true);setTimeout(()=>go('photo','fade'),700)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
- hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
+ hs(18,781,179,56,()=>{if((arrived&&gd)||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
  const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');startGuide()}),hs(130,810,142,30,()=>{FINE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T)};lockFx();go('photo','fade')})]; /* 반납하면 먼저 주차한 바이크 촬영 */
  pBtns.forEach(b=>b.style.display='none');
  let boost=1;
  /* 상단 카드 스와이프 */
  const cardHs=hs(18,62,366,132,()=>{});let cx0=0;
  cardHs.addEventListener('pointerdown',e=>{cx0=e.clientX});
- cardHs.addEventListener('pointerup',e=>{if(arrived)return;const dx=e.clientX-cx0;page=Math.abs(dx)<8?1-page:(dx<0?1:0);pages.style.transform=page?'translateX(calc(var(--u)*-366))':'none'});
+ cardHs.addEventListener('pointerup',e=>{if(arrived&&gd)return;const dx=e.clientX-cx0;page=Math.abs(dx)<8?1-page:(dx<0?1:0);pages.style.transform=page?'translateX(calc(var(--u)*-366))':'none'});
  /* 주행 중 지도 확대·축소 (두 손가락 / 휠 / 두 번 탭) — 캐릭터 중심 유지 */
  let uz=1,pinching=false;const PP=new Map();let pz0=null,lastTap=0;
  const ptU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
@@ -653,27 +654,27 @@ function buildNav(){
   if(PP.size===0&&!e.target.closest('.nhs')){const now=performance.now();if(now-lastTap<300){uz=uz>1.3?1:1.8;lastTap=0}else lastTap=now}};
  addEventListener('pointerup',pend,true);addEventListener('pointercancel',pend,true); /* 손을 어디서 떼든(접힌 바 위 포함) 놓친 손가락이 남지 않게 */
  el.addEventListener('wheel',e=>{e.preventDefault();if(!arrived&&!pop){setCol(true);relax()}uz=Math.min(2.6,Math.max(.6,uz*Math.exp(-e.deltaY*.004)))},{passive:false});
- function arrive(){if(arrived)return;arrived=true; /* 하단바가 올라올 때는 소리 없음 (사용자 요청) */setCol(false);el.classList.add('arrived');el.classList.remove('red','paused');red=false}
+ function arrive(){if(arrived)return;arrived=true; /* 하단바가 올라올 때는 소리 없음 (사용자 요청) */setCol(false);if(gd)el.classList.add('arrived');else el.classList.add('near');el.classList.remove('red');if(gd){el.classList.remove('paused');paused=false}red=false} /* 목적지 근처: 주행 카드·지도 방향 그대로, 멈춤만 (도착 완료 카드는 반납 가능 구역 길 안내 도착에서만) */
  const rr=(pts)=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
  function frame(now){
   if(!alive)return;if(!el.isConnected&&now-started>3000){alive=false;return}
   const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  pBtns.forEach(b=>b.style.display=pop?'':'none');if(!hbw.hbBusy())hbw.classList.toggle('off',red&&!arrived); /* 누르는 도중엔 색을 바꾸지 않음 */cardHs.style.display=arrived||col?'none':'';
+  pBtns.forEach(b=>b.style.display=pop?'':'none');if(!hbw.hbBusy())hbw.classList.toggle('off',red&&!arrived); /* 누르는 도중엔 색을 바꾸지 않음 */cardHs.style.display=(arrived&&gd)||col?'none':'';
   if(gd&&!gd.done&&st>=gd.s){st=gd.s;gd.done=true;el.classList.add('gdone');setStrip('반납 가능 구역에 도착했어요');{const m=Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T),tx=[...q('.arr svg').querySelectorAll('text')];tx.forEach(t=>{if(/^요금/.test(t.textContent))t.textContent=`요금 ${TRIP.fee(m).toLocaleString('ko-KR')}원`;else if(/분 이용$/.test(t.textContent))t.textContent=`${m}분 이용`})}arrive()} /* 가까운 반납 가능 구역에 도착하면 목적지와 같은 도착 완료 화면 (그때까지의 요금·시간) */ /* 가장 가까운 반납 가능 구역에 도착하면 멈춤 */
   if(now>started&&!paused&&!pop&&!arrived&&!(gd&&gd.done)){st+=NV.v*(red?.7:1)*boost*dt;if(!red)boost=Math.max(1,boost-dt*.4)}
-  if(st>=NV.T){st=NV.T;arrive()}
+  if(st>=NV.T-NV.gap){st=NV.T-NV.gap;arrive()}
   const{p,d}=gAt(st);const th=Math.atan2(-d[0],-d[1]);
   const nowRed=!arrived&&NV.zones.some(z=>inPoly(p,z));
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red);if(red){redT=now;warnFx()}}
   if(!cam)cam={x:p[0],y:p[1],t:th};
-  cam.x=p[0];cam.y=p[1];let dth=(arrived&&!gd?0:th)-cam.t; /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
-  zoom+=(((red?1.18:1)*(arrived&&!gd?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
+  cam.x=p[0];cam.y=p[1];let dth=th-cam.t; /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
+  zoom+=(((red?1.18:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
   if(!col&&!PP.size&&(panX||panY||pvX||pvY)){const K=220,C=21;pvX+=(-K*panX-C*pvX)*dt;pvY+=(-K*panY-C*pvY)*dt;panX+=pvX*dt;panY+=pvY*dt;if(Math.hypot(panX,panY)<.3&&Math.hypot(pvX,pvY)<3)panX=panY=pvX=pvY=0}else if(col){pvX=pvY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
   chEl.style.transform=panX||panY?`translate(${panX*u}px,${panY*u}px)`:'';
   gdY+=((gd&&gd.done?26:0)-gdY)*Math.min(1,dt*4); /* 반납 가능 구역 도착: 지도를 살짝 내려 춘식이가 회색 구역에 걸치지 않게 */
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY+gdY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
-  const base=(red?1.18:1)*(arrived&&!gd?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
+  const base=(red?1.18:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
   const ct=`rotate(${-cam.t}rad) scale(${zk})`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('r',6*zk);dc.setAttribute('stroke-width',3*zk)}
   /* 앞쪽 경로만 */
@@ -688,7 +689,7 @@ function buildNav(){
     let sg=segs.find(z=>dd<=z[0]+z[1])||segs[segs.length-1];const k=(dd-sg[0])/sg[1],a=sg[2],b=sg[3];
     const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,ang=Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI;
     c.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(1)}) scale(${zk.toFixed(3)})`)})}
-  const rem=NV.T-st;q('.rt').style.opacity=arrived?0:1;
+  const rem=NV.T-st;q('.rt').style.opacity=arrived&&gd?0:1;
   /* 카드 값 */
   const k=st/NV.T,turnAt=NV.L1+NV.LA/2;
   const mins=Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*k);tm.textContent=`${mins}분 이용 중`;
