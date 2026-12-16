@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1206" height="2622" viewBox="0 0 402 874" fill="none">
 <g id="Section 2">
-<g id="02 &#236;&#176;&#156; &#236;&#153;&#132;&#235;&#163;&#140; &#194;&#183; &#236;&#160;&#132;&#236;&#178;&#180; &#234;&#178;&#189;&#235;&#161;&#156;&#194;&#183;&#235;&#176;&#152;&#235;&#130;&#169; &#236;&#156;&#132;&#236;&#185;&#152;" clip-path="url(#clip0_1447_11192)">
-<rect width="402" height="874" fill="white"/>
+<g id="02 &#236;&#176;&#156; &#236;&#153;&#132;&#235;&#163;&#140; &#194;&#183; &#236;&#160;&#132;&#236;&#178;&#180; &#234;&#178;&#189;&#235;&#161;&#156;&#194;&#183;&#235;&#176;&#152;&#235;&#130;&#169; &#236;&#156;&#132;&#236;&#185;&#152;">
 <rect id="image 253" x="-164.883" y="-71" width="674.942" height="935.224" fill="url(#pattern0_1447_11192)"/>
 <path id="Vector 347" d="M-17.1582 419.97L48.7306 359.572L121.94 484.029H-17.1582V419.97Z" fill="url(#paint1_linear_1447_11192)" fill-opacity="0.5" stroke-width="4.17099" stroke-linejoin="round" stroke="url(#paint2_linear_1447_11192)"/>
 <g id="Gray dotted connector">
@@ -36,11 +35,9 @@
 <stop offset="1" stop-color="#6BBDFF"/>
 </linearGradient>
 <linearGradient id="paint2_linear_1447_11192" x1="85.8494" y1="494.904" x2="0.277991" y2="457.954" gradientUnits="userSpaceOnUse">
-<stop offset="0.2" stop-color="#006CF4"/>
-<stop offset="0.6" stop-color="#2F98F8"/>
-<stop offset="1" stop-color="#7FD0F8"/>
-<animateTransform attributeName="gradientTransform" type="rotate" from="0 52 430" to="360 52 430" dur="9s" repeatCount="indefinite"/>
-</linearGradient>
+<stop offset="0.259615" stop-color="#006CF4"/>
+<stop offset="1" stop-color="#5EC7F8"/>
+<animateTransform attributeName="gradientTransform" type="rotate" from="0 52 430" to="360 52 430" dur="9s" repeatCount="indefinite"/></linearGradient>
 <clipPath id="clip0_1447_11192">
 <rect width="402" height="874" fill="white"/>
 </clipPath>

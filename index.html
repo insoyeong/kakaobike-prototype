@@ -182,15 +182,24 @@ const W=402,H=874;
 /* 화면별 이미지와 핫스팟 [x,y,w,h, 이동할 화면, 전환, 제스처] */
 const S={
  home:{top:'#2a2a2a',bot:'#2d5bb5',img:'home',z:1.15,hs:[[27,106,160,151,'map','open']]},
+<<<<<<< Updated upstream
  map:{img:'map',fix:inn=>inn.querySelectorAll('.svgi:not(.pz .svgi) svg').forEach(sv=>{svgPatch(sv,[98,696,160,20],0,{x:101,y:710.5,size:15,w:700,fill:'#4A4F58',t:`${TRIP.arrive} 도착예정`})}),pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:300,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[14.5,782.5,373,56,'off']]},
  guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],split:170,blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[297,696,52,52,'photo'],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'off']]},
+=======
+ map:{img:'map',pz:{m:'map_m',u:'map_u',ext:[-11,-313,420,864],view:[0,0,402,500],split:300,mk:[['Group 57'],['Group 60'],['Group 56'],['Group 59'],['Group 61'],['Frame 416']]},hs:[[16,58,45,45,'home','back'],[38,627,326,91,'guide','push'],[16,784,370,53,'riding','push']]},
+ guide:{img:'guide',pz:{m:'guide_m',u:'guide_u',ext:[-166,-72,677,937],view:[0,0,402,590],split:170,blur:[0,0,402,138.5],st:['Vector 347','Route outline','Vector 549','Vector 551 (Stroke)'],each:['Route arrows','Gray dotted connector'],mk:[['Ellipse 722'],['Ellipse 720'],['Group 51','b'],['Group 49'],['Frame 173',[68,525]]]},hs:[[16,59,44,44,'map','back'],[36,692,65,65,'photo',10.5],[208,785,174,52,'reserved','zoom'],[20,785,176,52,'riding','push']]},
+>>>>>>> Stashed changes
  reserved:{img:'reserved_w',walk:1,pz:{m:'reserved_m',u:'reserved_u',ext:[-758,-296,1283,1777],view:[0,0,402,605],split:170,blur:[0,0,402,138.5],st:['Vector 550','Vector 552'],each:['Route arrows'],mk:[['Ellipse 722'],['Ellipse 723'],['Ellipse 724'],['Group 51','b']]},hs:[[16,67,44,44,'guide','back'],[18,670,80,80,'photo',10],[18,785,176,52,'guide','fade'],[206,785,174,52,'riding','push'],[222,755,143,40,'riding','push']]},
  riding:{nav:1,hs:[]},
  done:{top:'#FFF4BE',img:'done',fin:1,hs:[[29,779,345,56,'map','fade']]}
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
+<<<<<<< Updated upstream
 const BUILD='1797355140';
+=======
+const BUILD='1797426518';
+>>>>>>> Stashed changes
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
