@@ -65,6 +65,20 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .fin .ps{opacity:0;transition:opacity .25s}
 .fin.counted .pv{animation:none} /* 금액은 다른 화면과 같은 숫자로 글자 그대로 둠 (피그마 금액 이미지는 안 씀) */
 .fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 과태료 부과 버전: 축하 톤을 낮추고(노란 배경 채도↓, 꽃가루 없음) 금액 구성과 이유를 분명히 */
+.fin.fine .bg,.fin.fine .arc{filter:saturate(.22) brightness(1.04)}
+.fin.fine .midq>div:nth-of-type(5){opacity:0!important} /* 18분·2.4km 대신 과태료 안내 문구 */
+.fin.fine .sb>.svgi.up:first-child{opacity:0!important}
+.fin .fbox{position:absolute;left:0;right:0;top:0;bottom:0;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
+.fin .fnote{position:absolute;left:0;right:0;top:calc(var(--u)*361);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);font-size:calc(var(--u)*14);color:#E53935;animation:fUp .55s cubic-bezier(.2,.8,.2,1) .8s both}
+.fin .fnote svg{width:calc(var(--u)*15);height:calc(var(--u)*15)}
+.fin .fcard{position:absolute;left:calc(var(--u)*26);right:calc(var(--u)*26);top:calc(var(--u)*588);padding:calc(var(--u)*14) calc(var(--u)*18);border:1px solid #E5E8EB;border-radius:calc(var(--u)*12);background:#fff;animation:fUp .55s cubic-bezier(.2,.8,.2,1) 1.05s both}
+.fin .fcard .r{display:flex;justify-content:space-between;font-size:calc(var(--u)*14);line-height:calc(var(--u)*26);color:#4E5968}
+.fin .fcard .r b{font-weight:400;color:#1A1A1A}
+.fin .fcard .red span,.fin .fcard .red b{color:#E53935}
+.fin .fcard .ln{height:1px;background:#EEF0F2;margin:calc(var(--u)*7) 0}
+.fin .fcard .tot{font-size:calc(var(--u)*15)}.fin .fcard .tot span,.fin .fcard .tot b{font-weight:700;color:#1A1A1A}
+.fin .flink{position:absolute;left:0;right:0;top:calc(var(--u)*748);font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;text-align:center;font-size:calc(var(--u)*13);color:#8B95A1;animation:fUp .55s cubic-bezier(.2,.8,.2,1) 1.15s both}
 @keyframes fBg{from{opacity:0}to{opacity:1}}
 @keyframes fArc{from{transform:translateY(45%)}to{transform:none}}
 @keyframes fBear{0%{opacity:0;transform:translateY(12%) scale(.4) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}
@@ -203,7 +217,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797430137';
+const BUILD='1797430412';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -554,7 +568,7 @@ function buildNav(){
  const hbw=document.createElement('div');hbw.className='hbw sb';Object.assign(hbw.style,{left:pct(205,W),top:pct(781,H),width:pct(179,W),height:pct(56,H)});el.appendChild(hbw);
  makeHold(hbw,()=>{arrive();lockFx(true);setTimeout(()=>go('done','fade'),1300)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
- const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>{lockFx();go('done','fade')})];
+ const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>{FINE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T)};lockFx();go('done','fade')})];
  pBtns.forEach(b=>b.style.display='none');
  let boost=1;
  /* 상단 카드 스와이프 */
@@ -713,17 +727,34 @@ function panZoom(el,pz,cfg){
 }
 
 /* ===================== 반납 완료 ===================== */
+let FINE=null; /* 과태료 내고 종료하면 반납 완료 화면을 과태료 버전으로 */
 function buildDone(){
+ const fine=FINE;FINE=null;
  const el=document.createElement('div');el.className='scr fin';el.dataset.id='done';
  const up=(n,d)=>SV(n,'up',`animation-delay:${d}s`);
  el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="midq" style="position:absolute;inset:0;pointer-events:none"><div class="bearw">${SV('d_bear')}</div>
   ${up('d_title',.45)}<div class="pv">0원</div>${SV('d_price','ps')}${up('d_meta',.8)}${up('d_card',.95)}</div><div class="sb" style="position:absolute;inset:0;pointer-events:none">${up('d_icons',1.1)}${up('d_btn',1.2)}${SV('d_chrome')}</div>`;
  const h=document.createElement('div');h.className='hs sb';Object.assign(h.style,{left:pct(29,W),top:pct(779,H),width:pct(345,W),height:pct(56,H)});h.dataset.i=0;el.appendChild(h);
  /* 요금 올라가기 */
- const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950,END=TRIP.fee(TRIP.endMin);
+ const pv=el.querySelector('.pv'),T0=performance.now()+650,DUR=950;let END=TRIP.fee(TRIP.endMin);
  const cnt=now=>{const k=Math.min(1,Math.max(0,(now-T0)/DUR)),e=1-Math.pow(1-k,3);pv.textContent=(Math.round(END*e/10)*10).toLocaleString('ko-KR')+'원';
   if(k<1)requestAnimationFrame(cnt);else setTimeout(()=>el.classList.add('counted'),250)};
  requestAnimationFrame(cnt);
+ if(fine){ /* ===== 과태료 부과 버전 ===== */
+  el.classList.add('fine');
+  const fee=TRIP.fee(fine.min),PEN=20000,tot=fee+PEN,won=n=>n.toLocaleString('ko-KR')+'원';
+  END=tot;
+  const hhmm=(()=>{const m=32-(TRIP.endMin-fine.min);return '12:'+String(m).padStart(2,'0')})();
+  const card=el.querySelector('.midq').children[5].querySelector('svg');
+  svgPatch(card,[125,436,220,56],0,{x:134,y:457,size:17,w:700,big:1,fill:'#1A1A1A',t:'현암초등학교 앞'});
+  svgPatch(card,null,0,{x:134,y:484,size:15,fill:'#E53935',t:`${hhmm} 반납 · 서비스 외 지역`});
+  const box=document.createElement('div');box.className='fbox';
+  box.innerHTML=`<div class="fnote"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#E53935"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.05" fill="#fff"/></svg>서비스 외 지역 반납으로 과태료가 부과됐어요</div>
+   <div class="fcard"><div class="r"><span>이용 요금 · ${fine.min}분</span><b>${won(fee)}</b></div><div class="r red"><span>과태료 · 서비스 외 지역 반납</span><b>${won(PEN)}</b></div><div class="ln"></div><div class="r tot"><span>총 결제 금액</span><b>${won(tot)}</b></div></div>
+`;
+  el.querySelector('.midq').appendChild(box);
+  const lk=document.createElement('div');lk.className='flink';lk.innerHTML='다음엔 파란색 반납 가능 구역에 세워 주세요 · <u>이의 신청</u>';el.querySelector('.sb').appendChild(lk); /* 버튼 바로 위에 붙임 */
+ }
  /* 축하 꽃가루 */
  const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),C=['#FFD001','#FA9600','#2F80F5','#FFE97A','#6FB5FF','#FF7A59'];
  let parts=[],t0=0;
@@ -734,7 +765,7 @@ function buildDone(){
   parts.forEach(p=>{p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.007;
    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+1);ctx.restore()});
   parts=parts.filter(p=>p.life>0&&p.y<H+20);if(parts.length)requestAnimationFrame(run);else ctx.clearRect(0,0,W,H)};
- setTimeout(()=>requestAnimationFrame(run),420);
+ if(!fine)setTimeout(()=>requestAnimationFrame(run),420); /* 과태료 버전은 꽃가루 없음 */
  return el;
 }
 /* 바이크 사진 크게 보기: 썸네일 자리에서 커지며 열리고, 다시 썸네일로 줄어들며 닫힘 */
