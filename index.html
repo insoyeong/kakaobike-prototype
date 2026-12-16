@@ -171,6 +171,10 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .arr{position:absolute;inset:0;width:100%;height:auto;aspect-ratio:402/464;opacity:0;transform:translateY(calc(var(--u)*-30)) scale(.96);transform-origin:50% 10%;transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nav.arrived .arr{opacity:1;transform:none}.nav.arrived .card{opacity:0;transform:translateY(calc(var(--u)*-10))}
 .nav .dest{position:absolute;transform-origin:0 0;transition:opacity .3s}.nav.arrived .dest{opacity:0}
+.nav .zmk{position:absolute;transform-origin:0 0;opacity:0;transition:opacity .3s}.nav.guide .zmk{opacity:1}.nav.guide .dest{opacity:0} /* 길 안내 중: 원래 목적지는 숨기고 반납 가능 구역 표시 */
+.nav .zmk>div{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;display:flex;align-items:center;gap:4px;background:#006CF4;color:#fff;font-weight:700;font-size:12px;padding:5px 9px 5px 6px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.nav .zmk svg{width:14px;height:14px}
+.nav.gdone .ds{visibility:hidden}.nav.gdone .zmk{opacity:0}
 .nav .dest div{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;background:#fff;color:#0B57D0;font-weight:700;font-size:12px;padding:5px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .nav .pause{position:absolute;left:50%;top:calc(var(--u)*560);transform:translateX(-50%);background:rgba(25,28,33,.78);color:#fff;font-size:calc(var(--u)*13);padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:99px;opacity:0;transition:opacity .3s}
 .nav.paused .pause{opacity:1}
@@ -216,7 +220,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797432514';
+const BUILD='1797432575';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -534,7 +538,7 @@ function buildNav(){
      <circle class="dc" cx="${NV.D[0]}" cy="${NV.D[1]}" r="6" fill="#0B6CF5" stroke="#fff" stroke-width="3"/>
    </svg>
    ${NAVLBL.map(([n,x,y])=>{const t=lblType(n);return `<div class="lbl ${t}" style="left:${x}px;top:${y}px"><div>${t==='w'?'':`<i style="background:${LBLI[t][0]}"><svg viewBox="0 0 10 10">${LBLI[t][1]}</svg></i>`}<span>${n.replace(' ','<br>')}</span></div></div>`}).join('')}
-   <div class="dest" style="left:${NV.D[0]}px;top:${NV.D[1]}px"><div>단국대학교 정문</div></div>
+   <div class="dest" style="left:${NV.D[0]}px;top:${NV.D[1]}px"><div>단국대학교 정문</div></div><div class="zmk"><div><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path d="M4.6 8.2l2.3 2.2 4.5-4.6" stroke="#006CF4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>반납 가능 구역</div></div>
  </div></div>
  <div class="tint"></div>
  ${SV('char','char full mid')}
@@ -562,12 +566,20 @@ function buildNav(){
  svgPatch(q('.pen svg'),[60,678,290,44],0,{x:201,y:695,a:'middle',size:15.5,fill:'#4A4F58',t:'이 위치에서 반납하면 과태료가 부과돼요.'});
  const penT=svgPatch(q('.pen svg'),null,0,{x:201,y:715,a:'middle',size:15.5,fill:'#4A4F58',t:''});
  const zoneAhead=()=>{let s2=st;while(s2<NV.T&&NV.zones.some(z=>inPoly(navAt(s2).p,z)))s2+=2;return Math.max(10,Math.round((s2-st)*NV.m/10)*10)};
+ /* ===== 반납 구역까지 길 안내: 목적지 대신 가장 가까운 반납 가능 구역이 최우선 ===== */
+ const zmk=q('.zmk'),stripT=[q('.pg1 .svgi:not(.cr) svg'),q('.pg1 .cr svg')].map(sv=>svgPatch(sv,[200,66,190,26],0,{x:364,y:84.5,a:'end',size:15,fill:'#fff',t:'단국대학교 12:32 도착'}));
+ stripT.forEach(t=>t&&t.setAttribute('text-decoration','underline'));
+ const setStrip=tx=>stripT.forEach(t=>{if(t){t.textContent=tx;t.setAttribute('text-decoration',gd?'none':'underline')}});
+ let gd=null;
+ function startGuide(){let s2=st;while(s2<NV.T&&NV.zones.some(z=>inPoly(navAt(s2).p,z)))s2+=1;s2=Math.min(NV.T,s2+14); /* 구역 경계를 넘어 살짝 안쪽까지 */
+  gd={s:s2,p:navAt(s2).p,done:false};zmk.style.left=gd.p[0]+'px';zmk.style.top=gd.p[1]+'px';dc.setAttribute('cx',gd.p[0]);dc.setAttribute('cy',gd.p[1]);
+  el.classList.add('guide');setStrip('가까운 반납 가능 구역으로 안내 중');dsb.dataset.v='';dsb.dataset.t=''}
  let redT=0,st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
  const hbw=document.createElement('div');hbw.className='hbw sb';Object.assign(hbw.style,{left:pct(205,W),top:pct(781,H),width:pct(179,W),height:pct(56,H)});el.appendChild(hbw);
  makeHold(hbw,()=>{paused=true;lockFx(true);setTimeout(()=>go('done','fade'),700)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
- const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>{FINE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T)};lockFx();go('done','fade')})];
+ const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');startGuide()}),hs(130,810,142,30,()=>{FINE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T)};lockFx();go('done','fade')})];
  pBtns.forEach(b=>b.style.display='none');
  let boost=1;
  /* 상단 카드 스와이프 */
@@ -595,7 +607,8 @@ function buildNav(){
   if(!alive)return;if(!el.isConnected&&now-started>3000){alive=false;return}
   const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   pBtns.forEach(b=>b.style.display=pop?'':'none');if(!hbw.hbBusy())hbw.classList.toggle('off',red&&!arrived); /* 누르는 도중엔 색을 바꾸지 않음 */cardHs.style.display=arrived||col?'none':'';
-  if(now>started&&!paused&&!pop&&!arrived){st+=NV.v*(red?.7:1)*boost*dt;if(!red)boost=Math.max(1,boost-dt*.4)}
+  if(gd&&!gd.done&&st>=gd.s){st=gd.s;gd.done=true;el.classList.add('gdone');setStrip('반납 가능 구역에 도착했어요')} /* 가장 가까운 반납 가능 구역에 도착하면 멈춤 */
+  if(now>started&&!paused&&!pop&&!arrived&&!(gd&&gd.done)){st+=NV.v*(red?.7:1)*boost*dt;if(!red)boost=Math.max(1,boost-dt*.4)}
   if(st>=NV.T){st=NV.T;arrive()}
   const{p,d}=navAt(st);const th=Math.atan2(-d[0],-d[1]);
   const nowRed=!arrived&&NV.zones.some(z=>inPoly(p,z));
@@ -612,8 +625,9 @@ function buildNav(){
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('r',6*zk);dc.setAttribute('stroke-width',3*zk)}
   /* 앞쪽 경로만 */
   const pts=[p];const s1=NV.L1,s2=NV.L1+NV.LA;
-  for(let k=1;k<=10;k++){const ss=s1+(s2-s1)*k/10;if(ss>st)pts.push(navAt(ss).p)}
-  pts.push(NV.D);const dd=rr(pts);ro.setAttribute('d',dd);ri.setAttribute('d',dd);
+  const sEnd=gd?gd.s:NV.T;for(let k=1;k<=10;k++){const ss=s1+(s2-s1)*k/10;if(ss>st&&ss<sEnd)pts.push(navAt(ss).p)}
+  pts.push(gd?gd.p:NV.D); /* 길 안내 중이면 가장 가까운 반납 가능 구역까지만 */
+  zmk.style.transform=ct;const dd=rr(pts);ro.setAttribute('d',dd);ri.setAttribute('d',dd);
   if(!paused&&!pop&&!arrived)flow=(flow+dt*28)%19.64;
   {const segs=[];let L=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push([L,l,pts[i-1],pts[i]]);L+=l}
    chev.forEach((c,i)=>{const dd=14+i*19.64-flow;if(dd>L-4||dd<10){c.style.display='none';return}c.style.display='';
@@ -625,8 +639,8 @@ function buildNav(){
   const k=st/NV.T,turnAt=NV.L1+NV.LA/2;
   const mins=Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*k);tm.textContent=`${mins}분 이용 중`;
   pr.textContent=TRIP.fee(mins).toLocaleString('ko-KR')+'원';
-  if(sheetT[0]&&now-(+sheetT[0].dataset.t||0)>=1000){const r=Math.max(10,Math.round((NV.T-st)*NV.m/50)*50),tx=`목적지 근처 반납 지역 · ${r}m`;sheetT.forEach(t=>{t.dataset.t=now;if(t.textContent!==tx)t.textContent=tx})}
-  const before=st<turnAt,dist=Math.max(0,Math.round(((before?turnAt:NV.T)-st)*NV.m));
+  if(sheetT[0]&&now-(+sheetT[0].dataset.t||0)>=1000){const r=Math.max(10,Math.round((NV.T-st)*NV.m/50)*50),tx=gd?(gd.done?'지금 여기에 반납할 수 있어요':`가까운 반납 가능 구역까지 · ${(v=>v>=75?Math.round(v/50)*50:v>=25?50:20)((gd.s-st)*NV.m)}m`):`목적지 근처 반납 지역 · ${r}m`;sheetT.forEach(t=>{t.dataset.t=now;if(t.textContent!==tx)t.textContent=tx})}
+  const before=st<turnAt&&(!gd||gd.s>turnAt),dist=Math.max(0,Math.round(((before?turnAt:(gd?gd.s:NV.T))-st)*NV.m));
   const wantIc=before?'L':'S';if(ic.dataset.k!==wantIc){ic.dataset.k=wantIc;ic.querySelector('.il').style.opacity=before?1:0;ic.querySelector('.is').style.opacity=before?0:1}
   /* 남은 거리: 실제 내비처럼 1초에 한 번만 갱신, 75m 이상은 50m 단위, 가까워지면 50m → 20m 두 단계만 (초 단위 카운트다운처럼 안 보이게) */
   const step=v=>v>=75?Math.round(v/50)*50:v>=25?50:20;
