@@ -61,7 +61,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .fin .bearw{position:absolute;inset:0;transform-origin:50% 22%;animation:fBear .8s cubic-bezier(.3,1.5,.5,1) .3s both}
 .fin .bearw>.svgi{animation:fFloat 1.6s ease-in-out 1.05s 1}
 .fin .up{animation:fUp .55s cubic-bezier(.2,.8,.2,1) both}
-.fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*304);text-align:center;font:800 calc(var(--u)*41)/calc(var(--u)*46) 'Kakao Big Sans',-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
+.fin .pv{position:absolute;left:0;right:0;top:calc(var(--u)*296.5);text-align:center;font:800 calc(var(--u)*31)/calc(var(--u)*35) 'Kakao Big Sans',-apple-system,system-ui,sans-serif;color:#1A1A1A;letter-spacing:-.01em;animation:fPop .5s cubic-bezier(.3,1.6,.5,1) .6s both;transition:opacity .25s}
 .fin .ps{opacity:0;transition:opacity .25s}
 .fin.counted .pv{animation:none} /* 금액은 다른 화면과 같은 숫자로 글자 그대로 둠 (피그마 금액 이미지는 안 씀) */
 .fin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -69,7 +69,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .fin.fine .bg,.fin.fine .arc{filter:saturate(.22) brightness(1.04)}
 .fin.fine .midq>div:nth-of-type(5){opacity:0!important} /* 18분·2.4km 대신 과태료 안내 문구 */
 .fin .fbox{position:absolute;left:0;right:0;top:0;bottom:0;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
-.fin .fnote{position:absolute;left:0;right:0;top:calc(var(--u)*361);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);font-size:calc(var(--u)*14);color:#E53935;animation:fUp .55s cubic-bezier(.2,.8,.2,1) .8s both}
+.fin .fnote{position:absolute;left:0;right:0;top:calc(var(--u)*351);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);font-size:calc(var(--u)*14);color:#E53935;animation:fUp .55s cubic-bezier(.2,.8,.2,1) .8s both}
 .fin .fnote svg{width:calc(var(--u)*15);height:calc(var(--u)*15)}
 .fin .fcard{position:absolute;left:calc(var(--u)*26);right:calc(var(--u)*26);top:calc(var(--u)*588);padding:calc(var(--u)*14) calc(var(--u)*18);border:1px solid #E5E8EB;border-radius:calc(var(--u)*12);background:#fff;animation:fUp .55s cubic-bezier(.2,.8,.2,1) 1.05s both}
 .fin .fcard .r{display:flex;justify-content:space-between;font-size:calc(var(--u)*14);line-height:calc(var(--u)*26);color:#4E5968}
@@ -240,7 +240,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797437837';
+const BUILD='1797438605';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -811,6 +811,21 @@ function buildDone(){
    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.3))+1);ctx.restore()});
   parts=parts.filter(p=>p.life>0&&p.y<H+20);if(parts.length)requestAnimationFrame(run);else ctx.clearRect(0,0,W,H)};
  if(!fine)setTimeout(()=>requestAnimationFrame(run),420); /* 과태료 버전은 꽃가루 없음 */
+ /* 피그마 최신 시안(2026-12-17)에 맞춘 글자 위계·간격: 제목·금액 작게, 메타·카드 위로 */
+ const mq=el.querySelector('.midq'),wrapG=(sv,tf)=>{if(!sv)return;const g=document.createElementNS(SVGNS,'g');g.setAttribute('transform',tf);[...sv.childNodes].filter(n=>n.nodeName!=='defs').forEach(n=>g.appendChild(n));sv.insertBefore(g,sv.firstChild)};
+ const sc=(cx,cy,k,dx,dy)=>`translate(${cx+dx} ${cy+dy}) scale(${k}) translate(${-cx} ${-cy})`;
+ wrapG(el.querySelector('.arc svg'),'translate(0 2)');
+ wrapG(mq.children[1].querySelector('svg'),sc(201,275.5,.76,0,-7));
+ wrapG(mq.children[4].querySelector('svg'),sc(201,364,.95,0,-12));
+ const adj=()=>{if(!el.isConnected)return requestAnimationFrame(adj);const cs=mq.children[5].querySelector('svg');
+  cs.querySelectorAll('#__card>rect').forEach(r=>{r.setAttribute('y',396.5);r.setAttribute('height',149)});
+  const ph=cs.querySelector('rect[fill^="url"]');if(ph)ph.setAttribute('y',409.5);
+  const ln=cs.querySelector('line');if(ln){ln.setAttribute('y1',494.5);ln.setAttribute('y2',494.5)}
+  const row=cs.querySelector('[id="Frame 455"]');if(row)row.setAttribute('transform','translate(0 -22.5)');
+  cs.querySelectorAll('path,text').forEach(p=>{if(p.closest('[id="Frame 455"]'))return;let b;try{b=p.getBBox()}catch(e){return}if(b.x<120||!b.width)return;
+   if(b.y>=436&&b.y<463)p.setAttribute('transform',sc(b.x,b.y,.82,-2.5,-16)); /* 장소 */
+   else if(b.y>=463&&b.y<492)p.setAttribute('transform',sc(b.x,b.y,.96,-2,-20))})}; /* 반납 시각 */
+ setTimeout(()=>requestAnimationFrame(adj),0);
  return el;
 }
 /* 바이크 사진 크게 보기: 썸네일 자리에서 커지며 열리고, 다시 썸네일로 줄어들며 닫힘 */
