@@ -217,7 +217,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797430712';
+const BUILD='1797430830';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -749,8 +749,7 @@ function buildDone(){
   svgPatch(card,[125,436,220,56],0,{x:134,y:457,size:17,w:700,big:1,fill:'#E53935',t:'서비스 외 지역'});
   svgPatch(card,null,0,{x:134,y:484,size:15,fill:'#1A1A1A',t:`${hhmm} 반납`});
   const box=document.createElement('div');box.className='fbox';
-  box.innerHTML=`<div class="fnote"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#E53935"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.05" fill="#fff"/></svg>과태료 포함</div>
-   <div class="fcard"><div class="r"><span>이용 요금</span><b>${won(fee)}</b></div><div class="r red"><span>과태료</span><b>${won(PEN)}</b></div></div>
+  box.innerHTML=`<div class="fnote"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#E53935"/><rect x="7.1" y="3.6" width="1.8" height="5.6" rx=".9" fill="#fff"/><circle cx="8" cy="11.6" r="1.05" fill="#fff"/></svg>과태료 ${won(PEN)} 포함</div>
 `;
   el.querySelector('.midq').appendChild(box);
   
