@@ -268,7 +268,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797442416';
+const BUILD='1797442606';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -808,7 +808,6 @@ function buildCam(){
  let done=false;sh.addEventListener('click',()=>{if(done)return;done=true;el.classList.add('shot');shutFx();
   el.querySelector('.flash').animate([{opacity:0},{opacity:.85,offset:.15},{opacity:0}],{duration:420,easing:'ease-out'});
   setTimeout(()=>go('done','fade'),650)}); /* 찰칵 → 반납 완료 */
- setTimeout(()=>{if(el.isConnected)dingFx()},470); /* 알림 내려올 때 띵동 */
  return el}
 function dingFx(){buzz&&buzz([10]);if(!AC||AC.state!=='running')return;const t0=AC.currentTime+.01;
  [[1318.5,0],[1046.5,.16]].forEach(([f,dt])=>{[1,2.76].forEach((h,j)=>{const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f*h;
