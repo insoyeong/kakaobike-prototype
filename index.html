@@ -267,7 +267,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797441401';
+const BUILD='1797441734';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -880,25 +880,25 @@ function openPhoto(hs,r0){
  const pr=phone.getBoundingClientRect(),hr=hs.getBoundingClientRect(),u=pr.width/W;
  const T0=[(hr.left-pr.left)/u,(hr.top-pr.top)/u,hr.width/u]; /* 썸네일 위치(화면 기준) */
  const vt=Math.max(0,-pr.top/u),vb=Math.min(H,(innerHeight-pr.top)/u); /* 실제로 보이는 영역(폰 좌표) */
- const top=Math.round(vt+(vb-vt-498)/2),T1=[17,top,368]; /* 사진+X 묶음을 보이는 화면 가운데에 (피그마: 874 중 187) */
+ const top=Math.round(vt+(vb-vt-601)/2),T1=[16.5,top,367,490]; /* 피그마(2026-12-17): 3:4 사진 367×490, 아래 51 띄우고 X */ /* 사진+X 묶음을 보이는 화면 가운데에 (피그마: 874 중 187) */
  const el=document.createElement('div');el.className='ph';
- el.innerHTML=`<div class="dim"></div><img src="s/bike_photo.jpg" alt="바이크 사진"><div class="x" style="top:calc(var(--u)*${top+368+70})"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+ el.innerHTML=`<div class="dim"></div><img src="s/bike_photo_tall.jpg" alt="바이크 사진"><div class="x" style="top:calc(var(--u)*${top+490+51})"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
  phone.appendChild(el);
  const dim=el.querySelector('.dim'),img=el.querySelector('img'),x=el.querySelector('.x');
  const R0=r0?r0*u+'px':'50%'; /* 썸네일 모서리: 동그라미 또는 둥근 네모 */
- const box=(b,r)=>({left:b[0]*u+'px',top:b[1]*u+'px',width:b[2]*u+'px',height:b[2]*u+'px',borderRadius:r});
- Object.assign(img.style,box(T1,20*u+'px'));
+ const box=(b,r)=>({left:b[0]*u+'px',top:b[1]*u+'px',width:b[2]*u+'px',height:(b[3]||b[2])*u+'px',borderRadius:r});
+ Object.assign(img.style,box(T1,22*u+'px'));
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=rm?0:1;
  const e='cubic-bezier(.2,.8,.2,1)',o=(d,dl=0)=>({duration:d*k,delay:dl*k,easing:e,fill:'both'});
  dim.animate([{opacity:0},{opacity:1}],o(300));
- img.animate([box(T0,R0),box(T1,20*u+'px')],{...o(480),easing:'cubic-bezier(.3,1.25,.4,1)'});
+ img.animate([box(T0,R0),box(T1,22*u+'px')],{...o(480),easing:'cubic-bezier(.3,1.25,.4,1)'});
  x.animate([{opacity:0,transform:'translateY(14px) scale(.6)'},{opacity:1,transform:'none'}],{...o(420,180),easing:'cubic-bezier(.3,1.5,.5,1)'});
  let closing=false;
  const close=ev=>{ev.stopPropagation();if(closing)return;closing=true;
   const of={duration:320*k,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
   x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],{...of,duration:180*k});
   dim.animate([{opacity:1},{opacity:0}],{...of,duration:380*k,easing:'ease-in-out'});
-  img.animate([box(T1,20*u+'px'),box(T0,R0)],of).onfinish=()=>{el.remove();photoOpen=false}};
+  img.animate([box(T1,22*u+'px'),box(T0,R0)],of).onfinish=()=>{el.remove();photoOpen=false}};
  el.addEventListener('pointerup',close);el.addEventListener('pointerdown',e=>e.stopPropagation());
  return true;
 }
