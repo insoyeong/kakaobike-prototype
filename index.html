@@ -206,7 +206,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .hbw{position:absolute;z-index:21;background:#fff;transition:opacity .45s,transform .45s cubic-bezier(.3,1.28,.5,1) .03s} /* '이용 종료' 자리에 꾹 눌러 반납하기 */
 .nav.col .hbw{transform:translateY(calc(var(--u)*145));transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .nav.pop .hbw{opacity:0;pointer-events:none}
-.hbw.off .bg{fill:#7E8593}.hbw.off .under,.hbw.off .bp{fill:#373C43} /* 반납 불가 구역: 같은 꾹 누르기, 색만 회색 (바탕 #7E8593, 차오름 #373C43) → 60% 차면 과태료 안내 */
+.hbw.off .bg{fill:#7E8593}.hbw.off .under,.hbw.off .bp{fill:#31363D} /* 반납 불가 구역: 같은 꾹 누르기, 색만 회색 (바탕 #7E8593, 차오름 #31363D) → 60% 차면 과태료 안내 */
 .hbw .hb{width:100%;height:100%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;line-height:0}
 .hbw .hb svg{display:block;width:100%;height:100%}
 .hbw .hb text{font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
@@ -240,7 +240,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797436850';
+const BUILD='1797437837';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -483,7 +483,7 @@ function makeHold(wrap,onDone,opt={}){
  ${[2,6,13].map((d,i)=>`<filter id="${I('f'+i)}" filterUnits="userSpaceOnUse" x="-70" y="-60" width="330" height="180"><feGaussianBlur stdDeviation="${d}"/></filter>`).join('')}
  ${[0,1,2].map(i=>`<linearGradient id="${I('g'+i)}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="56"></linearGradient><mask id="${I('m'+i)}" maskUnits="userSpaceOnUse" x="-80" y="-60" width="340" height="180"><rect x="-80" y="-60" width="340" height="180" fill="url(#${I('g'+i)})"/></mask>`).join('')}</defs>
  <g clip-path="url(#${I('cp')})"><rect class="bg" width="179" height="56" fill="#006CF4"/>
- <g class="blobs"><path class="under" fill="#001CAA"/>${[0,1,2].map(i=>`<g mask="url(#${I('m'+i)})"><path class="bp" filter="url(#${I('f'+i)})" fill="#001CAA"/></g>`).join('')}</g>
+ <g class="blobs"><path class="under" fill="#001684"/>${[0,1,2].map(i=>`<g mask="url(#${I('m'+i)})"><path class="bp" filter="url(#${I('f'+i)})" fill="#001684"/></g>`).join('')}</g>
  <rect class="press" width="179" height="56" fill="#000" opacity="0"/>
  <text class="lb" x="89.5" y="33" text-anchor="middle" fill="#fff" font-size="15" style="transition:opacity .15s">꾹 눌러 반납하기</text>
  <g class="dg"><path d="M61.6667 23L52.5 32.1667L48.3333 28" style="stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none"/><text x="72" y="33" fill="#fff" font-size="15">반납 완료</text></g>
@@ -531,7 +531,7 @@ function makeHold(wrap,onDone,opt={}){
   mode='recede';rp=p;rt=0;rd=260+420*p;if(!raf){last=0;raf=requestAnimationFrame(loop)}}
  function complete(){if(hum){hum.stop(1);hum=null}mode='done';vib([35,55,25]);press.setAttribute('opacity',0);
   hb.style.transition='none';hb.style.transform='';hb.classList.remove('pop');void hb.offsetWidth;hb.classList.add('pop');
-  bg.setAttribute('fill','#001CAA');blobs.style.opacity=0;lb.style.opacity=0;
+  bg.setAttribute('fill','#001684');blobs.style.opacity=0;lb.style.opacity=0;
   fl.style.transition='none';fl.setAttribute('opacity','.28');requestAnimationFrame(()=>{fl.style.transition='opacity .4s ease-out';fl.setAttribute('opacity','0')});
   wrap.classList.add('dn');
   dg.classList.add('on');onDone&&onDone()}
