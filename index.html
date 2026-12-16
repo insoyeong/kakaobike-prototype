@@ -203,7 +203,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797429347';
+const BUILD='1797429494';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -426,15 +426,19 @@ const TRIP={startMin:4,endMin:18,arrive:'12:32',fee:m=>500+150*m};
 const HB_F482=[-3.67,12.34,-3.67,3.87,3.19,-2.99,11.65,-2.99,16.95,26.22,-2.99,32.10,6.95,27.63,15.08,25.44,19.06,25.65,23.92,28.16,27.70,31.40,32.58,38.91,43.88,30.81,58.99,17.24,58.99,13.33,3.94,58.99,-3.67,51.38,-3.67,41.99,12.34];
 const HB_F483=[-3.67,14.01,-3.67,4.62,3.94,-2.99,13.33,-2.99,104.57,113.55,-2.99,116.51,9.05,108.56,13.21,102.16,16.56,102.5,25.83,109.13,28.70,118.77,32.88,132.33,38.76,128.13,58.99,113.36,58.99,13.33,3.94,58.99,-3.67,51.38,-3.67,41.99,14.01];
 let HBN=0;
-/* 꾹 누르는 동안 "오로롱" 진동 소리: 낮은 웅웅 소리가 햅틱 틱(150→40ms)과 같은 박자로 떨리며 점점 빨라지고 높아짐 (아이폰은 진동 대신 이 소리로 손끝 느낌을 전달) */
+/* 꾹 누르는 동안 소리 (애플 햅틱 느낌): 아주 작은 "톡" 틱이 햅틱 틱(150→40ms)과 같은 박자로 나고, 처음엔 거의 안 들리다가 채울수록 점점 커지고 살짝 높아짐.
+   밑에는 낮고 부드러운 울림이 점점 차올라 "오로롱" 느낌을 줌 (아이폰은 웹 진동이 안 돼서 이 소리로 손끝 느낌을 대신함) */
 function holdHum(){if(!AC)return null;
- const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),am=AC.createGain(),out=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
- o.type='sawtooth';o2.type='sine';o.frequency.value=92;o2.frequency.value=46;lp.type='lowpass';lp.frequency.value=380;lp.Q.value=.7;
- lfo.type='sine';lfo.frequency.value=1000/150;lg.gain.value=.5;am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);
- out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.34,t+.05);
- o.connect(lp);o2.connect(lp);lp.connect(am);am.connect(out);out.connect(AC.destination);[o,o2,lfo].forEach(x=>x.start(t));
- return{set(p){const n=AC.currentTime;lfo.frequency.setTargetAtTime(1000/(150-110*p),n,.03);o.frequency.setTargetAtTime(92+70*p,n,.03);o2.frequency.setTargetAtTime(46+35*p,n,.03);lp.frequency.setTargetAtTime(380+520*p,n,.03);out.gain.setTargetAtTime(.34+.2*p,n,.05)},
-  stop(fast){const n=AC.currentTime;out.gain.cancelScheduledValues(n);out.gain.setTargetAtTime(.0001,n,fast?.02:.06);[o,o2,lfo].forEach(x=>x.stop(n+.5))}}}
+ const t=AC.currentTime,o=AC.createOscillator(),lp=AC.createBiquadFilter(),out=AC.createGain();
+ o.type='sine';o.frequency.value=70;lp.type='lowpass';lp.frequency.value=220;out.gain.setValueAtTime(.0001,t);
+ o.connect(lp);lp.connect(out);out.connect(AC.destination);o.start(t);
+ const vol=p=>.012+.2*p*p; /* 점점 커짐 */
+ return{set(p){const n=AC.currentTime;o.frequency.setTargetAtTime(70+40*p,n,.05);out.gain.setTargetAtTime(.0001+.06*p*p,n,.08)},
+  tick(p){const n=AC.currentTime+.005,k=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+   k.type='sine';k.frequency.setValueAtTime(190+130*p,n);k.frequency.exponentialRampToValueAtTime(110+60*p,n+.035);f.type='lowpass';f.frequency.value=900;
+   g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(vol(p),n+.003);g.gain.exponentialRampToValueAtTime(.0001,n+.045);
+   k.connect(f);f.connect(g);g.connect(AC.destination);k.start(n);k.stop(n+.06)},
+  stop(fast){const n=AC.currentTime;out.gain.cancelScheduledValues(n);out.gain.setTargetAtTime(.0001,n,fast?.02:.08);o.stop(n+.6)}}}
 function makeHold(wrap,onDone,opt={}){
  const id='hb'+(++HBN),I=n=>id+n;
  wrap.innerHTML=`<div class="hb" role="button" tabindex="0" aria-label="꾹 눌러 반납하기"><svg viewBox="0 0 179 56">
@@ -481,7 +485,7 @@ function makeHold(wrap,onDone,opt={}){
  function loop(ts){if(!last)last=ts;const dtm=Math.min(40,ts-last);last=ts;T+=dtm/1000;
   if(mode==='hold'){boost=Math.max(1,boost-dtm/150);fade=Math.min(1,fade+dtm/150);p=Math.min(1,p+dtm/1000);pressT+=dtm;
    const dip=1-.035*Math.min(1,pressT/90);setScale(dip-.02*p*p);press.setAttribute('opacity',(.06*Math.min(1,pressT/90)).toFixed(3));
-   if(hum)hum.set(p);if(ts-tick>(150-110*p)){vib(p<.5?6:p<.85?12:18);tick=ts}if(p>=1)complete()}
+   if(hum)hum.set(p);if(ts-tick>(150-110*p)){vib(p<.5?6:p<.85?12:18);if(hum)hum.tick(p);tick=ts}if(p>=1)complete()}
   else if(mode==='recede'){rt+=dtm;const q=Math.min(1,rt/rd),eo=1-Math.pow(1-q,3);p=rp*(1-eo);boost=1+.9*Math.sin(Math.PI*Math.min(1,q*1.2)/2);fade=1-.35*q*q;if(q>=1){mode='idle';p=0;boost=1;fade=1}}
   draw();if(mode==='hold'||mode==='recede')raf=requestAnimationFrame(loop);else{raf=null;last=0}}
  function start(e){e.stopPropagation();if(mode==='done')return;e.preventDefault();if(opt.blocked&&opt.blocked()){opt.onBlocked&&opt.onBlocked();return}acOn();if(hum)hum.stop(1);hum=holdHum();mode='hold';t0=performance.now();pressT=0;hb.classList.remove('pop');vib(12);if(!raf){last=0;raf=requestAnimationFrame(loop)}}
