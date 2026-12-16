@@ -220,7 +220,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797434332';
+const BUILD='1797434528';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -580,7 +580,7 @@ function buildNav(){
  let redT=0,st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
  const hbw=document.createElement('div');hbw.className='hbw sb';Object.assign(hbw.style,{left:pct(205,W),top:pct(781,H),width:pct(179,W),height:pct(56,H)});el.appendChild(hbw);
- makeHold(hbw,()=>{paused=true;lockFx(true);setTimeout(()=>go('done','fade'),700)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
+ makeHold(hbw,()=>{paused=true;if(gd)GDONE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T),km:Math.max(.1,2.4*st/NV.T)}; /* 반납 가능 구역 안내로 반납: 그때까지 요금·시간, 도착한 장소 */lockFx(true);setTimeout(()=>go('done','fade'),700)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
  const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');startGuide()}),hs(130,810,142,30,()=>{FINE={min:Math.floor(TRIP.startMin+(TRIP.endMin-TRIP.startMin)*st/NV.T)};lockFx();go('done','fade')})];
  pBtns.forEach(b=>b.style.display='none');
@@ -617,13 +617,13 @@ function buildNav(){
   const nowRed=!arrived&&NV.zones.some(z=>inPoly(p,z));
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red);if(red){redT=now;warnFx()}}
   if(!cam)cam={x:p[0],y:p[1],t:th};
-  cam.x=p[0];cam.y=p[1];let dth=(arrived?0:th)-cam.t;dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
-  zoom+=(((red?1.18:1)*(arrived?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
+  cam.x=p[0];cam.y=p[1];let dth=(arrived&&!gd?0:th)-cam.t; /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
+  zoom+=(((red?1.18:1)*(arrived&&!gd?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
   if(!col&&!PP.size&&(panX||panY||pvX||pvY)){const K=220,C=21;pvX+=(-K*panX-C*pvX)*dt;pvY+=(-K*panY-C*pvY)*dt;panX+=pvX*dt;panY+=pvY*dt;if(Math.hypot(panX,panY)<.3&&Math.hypot(pvX,pvY)<3)panX=panY=pvX=pvY=0}else if(col){pvX=pvY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
   chEl.style.transform=panX||panY?`translate(${panX*u}px,${panY*u}px)`:'';
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
-  const base=(red?1.18:1)*(arrived?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
+  const base=(red?1.18:1)*(arrived&&!gd?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
   const ct=`rotate(${-cam.t}rad) scale(${zk})`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('r',6*zk);dc.setAttribute('stroke-width',3*zk)}
   /* 앞쪽 경로만 */
@@ -744,9 +744,9 @@ function panZoom(el,pz,cfg){
 }
 
 /* ===================== 반납 완료 ===================== */
-let FINE=null; /* 과태료 내고 종료하면 반납 완료 화면을 과태료 버전으로 */
+let FINE=null,GDONE=null; /* 과태료 내고 종료하면 반납 완료 화면을 과태료 버전으로 */
 function buildDone(){
- const fine=FINE;FINE=null;
+ const fine=FINE;FINE=null;const gdone=GDONE;GDONE=null;
  const el=document.createElement('div');el.className='scr fin';el.dataset.id='done';
  const up=(n,d)=>SV(n,'up',`animation-delay:${d}s`);
  el.innerHTML=`${SV('d_bg','bg')}${SV('d_arc','arc')}<canvas></canvas><div class="midq" style="position:absolute;inset:0;pointer-events:none"><div class="bearw">${SV('d_bear')}</div>
@@ -757,6 +757,14 @@ function buildDone(){
  const cnt=now=>{const k=Math.min(1,Math.max(0,(now-T0)/DUR)),e=1-Math.pow(1-k,3);pv.textContent=(Math.round(END*e/10)*10).toLocaleString('ko-KR')+'원';
   if(k<1)requestAnimationFrame(cnt);else setTimeout(()=>el.classList.add('counted'),250)};
  requestAnimationFrame(cnt);
+ if(gdone&&!fine){ /* ===== 가까운 반납 가능 구역에서 반납 ===== */
+  END=TRIP.fee(gdone.min);
+  const hhmm='12:'+String(32-(TRIP.endMin-gdone.min)).padStart(2,'0');
+  const card=el.querySelector('.midq').children[5].querySelector('svg');
+  svgPatch(card,[125,436,220,56],0,{x:134,y:457,size:17,w:700,big:1,fill:'#1A1A1A',t:'현암초등학교 근처'});
+  svgPatch(card,null,0,{x:134,y:484,size:15,fill:'#1A1A1A',t:`${hhmm} 반납`});
+  svgPatch(el.querySelector('.midq').children[4].querySelector('svg'),[140,358,130,26],0,{x:201,y:375.8,a:'middle',size:15,fill:'#4A4F58',t:`${gdone.min}분  ·  ${gdone.km.toFixed(1)}km`});
+ }
  if(fine){ /* ===== 과태료 부과 버전 ===== */
   el.classList.add('fine');
   const fee=TRIP.fee(fine.min),PEN=20000,tot=fee+PEN,won=n=>n.toLocaleString('ko-KR')+'원';
