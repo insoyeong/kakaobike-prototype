@@ -49,8 +49,9 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .cam .feed i{position:absolute;inset:0;background:inherit;transform:scaleX(-1)}
 .cam.shot .feed{animation-play-state:paused}
 @keyframes hand{0%{transform:translate(0,0) rotate(0)}13%{transform:translate(-1.6px,1.1px) rotate(-.25deg)}27%{transform:translate(1.2px,2px) rotate(.12deg)}38%{transform:translate(2.2px,-.6px) rotate(.3deg)}52%{transform:translate(-.4px,-1.8px) rotate(.05deg)}66%{transform:translate(-2.1px,.4px) rotate(-.28deg)}79%{transform:translate(.8px,1.6px) rotate(.18deg)}90%{transform:translate(1.5px,-1px) rotate(-.08deg)}100%{transform:translate(0,0) rotate(0)}}
-.cam .nt{animation:ntIn .55s cubic-bezier(.2,.9,.25,1.15) .45s both}
+.cam .nt{animation:ntIn .55s cubic-bezier(.2,.9,.25,1.15) .45s both,ntOut .42s cubic-bezier(.4,0,.8,.4) 4.4s forwards}
 @keyframes ntIn{from{transform:translateY(-90px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ntOut{from{transform:none;opacity:1}to{transform:translateY(-90px);opacity:0}}
 .cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .cam .shut{position:absolute;border-radius:50%;cursor:pointer}
 .cam .shut:active{transform:scale(.92);transition:transform .08s}
@@ -205,16 +206,16 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .pause{position:absolute;left:50%;top:calc(var(--u)*560);transform:translateX(-50%);background:rgba(25,28,33,.78);color:#fff;font-size:calc(var(--u)*13);padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:99px;opacity:0;transition:opacity .3s}
 .nav .pzc{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}.nav.paused .pzc{opacity:1} /* 일시정지: 카드가 회색(반납 불가 구역에선 갈색)으로 (피그마 '이용 중 _ 일시정지') */
 .nav .pzc>*{position:absolute}
-.nav .pzc .s{left:calc(var(--u)*29.4);top:calc(var(--u)*27);width:calc(var(--u)*367.2);height:calc(var(--u)*81);border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0;background:linear-gradient(90deg,#7E8593,#353A42)}
-.nav .pzc .b{left:calc(var(--u)*29.4);top:calc(var(--u)*65.55);width:calc(var(--u)*367.2);height:calc(var(--u)*96);border-radius:calc(var(--u)*12);background:#4A4F58}
-.nav.red .pzc .s{background:linear-gradient(90deg,#937E7E,#423535)}.nav.red .pzc .b{background:#584A4A}
+.nav .pzc .s{left:calc(var(--u)*29.4);top:calc(var(--u)*27);width:calc(var(--u)*367.2);height:calc(var(--u)*81);border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0;background:linear-gradient(90deg,#4D5665,#353B46)}
+.nav .pzc .b{left:calc(var(--u)*29.4);top:calc(var(--u)*65.55);width:calc(var(--u)*367.2);height:calc(var(--u)*96);border-radius:calc(var(--u)*12);background:#59616F}
+.nav.red .pzc .s{background:linear-gradient(90deg,#654C4C,#453535)}.nav.red .pzc .b{background:#6F5959}
 .nav .pzc .dot{left:calc(var(--u)*50);top:calc(var(--u)*44.05);width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:#fff}
-.nav .pzc .st{right:calc(var(--u)*38);top:calc(var(--u)*39);font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;font-size:calc(var(--u)*15);line-height:calc(var(--u)*20);color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.nav .pzc .st{right:calc(var(--u)*51);top:calc(var(--u)*36.5);font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;font-size:calc(var(--u)*14);line-height:calc(var(--u)*20);color:#fff;white-space:nowrap;letter-spacing:-.01em}
 .nav .pzc .st.u{text-decoration:underline}
 .nav .pzc .dd{top:calc(var(--u)*148.55);width:calc(var(--u)*10);height:calc(var(--u)*2);border-radius:1px;background:#fff}.nav .pzc .dd+.dd{opacity:.6;background:#D9D9D9}
 .nav .pzl{position:absolute;left:calc(var(--u)*302);top:calc(var(--u)*78);width:calc(var(--u)*100);height:calc(var(--u)*22);opacity:0;transition:opacity .3s}
-.nav.paused .pzl{opacity:1}.nav.paused .pg1 .ds{opacity:0}
-.nav.paused .bar .f{background:#7C8391}.nav.paused.red .bar .f{background:#917C7C}
+.nav.paused .pzl{opacity:1}.nav .pzl svg{transform-origin:50% 37.7%;transform:scaleY(1.185)}.nav.paused .tm{letter-spacing:-.045em}.nav.paused .pg1 .ds{opacity:0}
+.nav.paused .bar .f{background:#7B8698}.nav.paused.red .bar .f{background:#987B7B}
 .nav .bar .slf{position:absolute;top:50%;width:calc(var(--u)*30);height:calc(var(--u)*27.33);margin:calc(var(--u)*-13.66) 0 0 calc(var(--u)*-15);overflow:hidden;opacity:0;transition:opacity .3s}
 .nav .bar .slf img{position:absolute;left:calc(var(--u)*-10.58);top:calc(var(--u)*-12.08);width:calc(var(--u)*51.29);height:calc(var(--u)*51.29)}
 .nav.paused .bar .slf{opacity:1}.nav.paused .bar .fg,.nav.paused .bar .fr{opacity:0!important}
@@ -267,7 +268,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797441734';
+const BUILD='1797441978';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -807,7 +808,11 @@ function buildCam(){
  let done=false;sh.addEventListener('click',()=>{if(done)return;done=true;el.classList.add('shot');shutFx();
   el.querySelector('.flash').animate([{opacity:0},{opacity:.85,offset:.15},{opacity:0}],{duration:420,easing:'ease-out'});
   setTimeout(()=>go('done','fade'),650)}); /* 찰칵 → 반납 완료 */
+ setTimeout(()=>{if(el.isConnected)dingFx()},470); /* 알림 내려올 때 띵동 */
  return el}
+function dingFx(){buzz&&buzz([10]);if(!AC||AC.state!=='running')return;const t0=AC.currentTime+.01;
+ [[1318.5,0],[1046.5,.16]].forEach(([f,dt])=>{[1,2.76].forEach((h,j)=>{const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f*h;
+  const pk=j?.05:.22,st=t0+dt;v.gain.setValueAtTime(0,st);v.gain.linearRampToValueAtTime(pk,st+.008);v.gain.exponentialRampToValueAtTime(.0005,st+(j?.25:.9));o.connect(v);v.connect(AC.destination);o.start(st);o.stop(st+1)})})} /* 띵동: 두 음 종소리 */
 function shutFx(){buzz&&buzz([12]);if(!AC||AC.state!=='running')return;const t0=AC.currentTime+.01;
  [0,.07].forEach((dt,i)=>{const len=Math.floor(AC.sampleRate*.045),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,4);
   const src=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=i?2600:1500;f.Q.value=1.2;v.gain.value=i?.35:.5;src.connect(f);f.connect(v);v.connect(AC.destination);src.start(t0+dt)})} /* 찰칵 */
