@@ -214,7 +214,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .pzc .st.u{text-decoration:underline}
 .nav .pzc .dd{top:calc(var(--u)*148.55);width:calc(var(--u)*10);height:calc(var(--u)*2);border-radius:1px;background:#fff}.nav .pzc .dd+.dd{opacity:.6;background:#D9D9D9}
 .nav .pzl{position:absolute;left:calc(var(--u)*302);top:calc(var(--u)*78);width:calc(var(--u)*100);height:calc(var(--u)*22);opacity:0;transition:opacity .3s}
-.nav.paused .pzl{opacity:1}.nav .pzl svg{transform-origin:50% 37.7%;transform:scaleY(1.185)}.nav.paused .tm{letter-spacing:-.045em}.nav.paused .pg1 .ds{opacity:0}
+.nav.paused .pzl{opacity:1}.nav .pg1>.svgi{transition:visibility 0s}.nav.paused .pg1>.svgi{visibility:hidden;transition:visibility 0s .35s} /* 일시정지 땐 아래 파란/빨간 카드를 숨겨 가장자리가 비치지 않게 */.nav .pzc .s,.nav .pzc .b{box-shadow:0 calc(var(--u)*4) calc(var(--u)*14) rgba(0,0,0,.14)}.nav .pzl svg{transform-origin:50% 37.7%;transform:scaleY(1.185)}.nav.paused .tm{letter-spacing:-.045em}.nav.paused .pg1 .ds{opacity:0}
 .nav.paused .bar .f{background:#7B8698}.nav.paused.red .bar .f{background:#987B7B}
 .nav .bar .slf{position:absolute;top:50%;width:calc(var(--u)*30);height:calc(var(--u)*27.33);margin:calc(var(--u)*-13.66) 0 0 calc(var(--u)*-15);overflow:hidden;opacity:0;transition:opacity .3s}
 .nav .bar .slf img{position:absolute;left:calc(var(--u)*-10.58);top:calc(var(--u)*-12.08);width:calc(var(--u)*51.29);height:calc(var(--u)*51.29)}
@@ -236,7 +236,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .hbw.off .bg{fill:#7E8593}.hbw.off .under,.hbw.off .bp{fill:#31363D} /* 반납 불가 구역: 같은 꾹 누르기, 색만 회색 (바탕 #7E8593, 차오름 #31363D) → 60% 차면 과태료 안내 */
 .hbw .hb{width:100%;height:100%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;line-height:0}
 .hbw .hb svg{display:block;width:100%;height:100%}
-.hbw .hb text{font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
+.hbw .hb text{font-family:-apple-system,'Apple SD Gothic Neo','Pretendard',system-ui,sans-serif;font-weight:400;letter-spacing:-.01em} /* 다른 CTA(피그마)와 같은 서체·굵기 */
 @keyframes hbShk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @keyframes hbPop{0%{transform:scale(.95)}35%{transform:scale(1.045)}65%{transform:scale(.99)}100%{transform:scale(1)}}
 .hbw .hb.shake{animation:hbShk .35s ease}
@@ -268,7 +268,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797441978';
+const BUILD='1797442416';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
