@@ -169,7 +169,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .hbw{position:absolute;z-index:21;background:#fff;transition:opacity .45s,transform .45s cubic-bezier(.3,1.28,.5,1) .03s} /* '이용 종료' 자리에 꾹 눌러 반납하기 */
 .nav.col .hbw{transform:translateY(calc(var(--u)*145));transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .nav.pop .hbw{opacity:0;pointer-events:none}
-.hbw.off .bg{fill:#8699B5}.hbw.off .blobs{display:none} /* 반납 불가 구역: 회색, 누르면 과태료 안내 */
+.hbw.off .bg{fill:#7E8593}.hbw.off .under,.hbw.off .bp{fill:#373C43} /* 반납 불가 구역: 같은 꾹 누르기, 색만 회색 (바탕 #7E8593, 차오름 #373C43) → 60% 차면 과태료 안내 */
 .hbw .hb{width:100%;height:100%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;line-height:0}
 .hbw .hb svg{display:block;width:100%;height:100%}
 .hbw .hb text{font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
@@ -203,7 +203,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797429494';
+const BUILD='1797430137';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -485,10 +485,10 @@ function makeHold(wrap,onDone,opt={}){
  function loop(ts){if(!last)last=ts;const dtm=Math.min(40,ts-last);last=ts;T+=dtm/1000;
   if(mode==='hold'){boost=Math.max(1,boost-dtm/150);fade=Math.min(1,fade+dtm/150);p=Math.min(1,p+dtm/1000);pressT+=dtm;
    const dip=1-.035*Math.min(1,pressT/90);setScale(dip-.02*p*p);press.setAttribute('opacity',(.06*Math.min(1,pressT/90)).toFixed(3));
-   if(hum)hum.set(p);if(ts-tick>(150-110*p)){vib(p<.5?6:p<.85?12:18);if(hum)hum.tick(p);tick=ts}if(p>=1)complete()}
+   if(hum)hum.set(p);if(ts-tick>(150-110*p)){vib(p<.5?6:p<.85?12:18);if(hum)hum.tick(p);tick=ts}if(wrap.classList.contains('off')&&p>=.6){cut();}else if(p>=1)complete()}
   else if(mode==='recede'){rt+=dtm;const q=Math.min(1,rt/rd),eo=1-Math.pow(1-q,3);p=rp*(1-eo);boost=1+.9*Math.sin(Math.PI*Math.min(1,q*1.2)/2);fade=1-.35*q*q;if(q>=1){mode='idle';p=0;boost=1;fade=1}}
   draw();if(mode==='hold'||mode==='recede')raf=requestAnimationFrame(loop);else{raf=null;last=0}}
- function start(e){e.stopPropagation();if(mode==='done')return;e.preventDefault();if(opt.blocked&&opt.blocked()){opt.onBlocked&&opt.onBlocked();return}acOn();if(hum)hum.stop(1);hum=holdHum();mode='hold';t0=performance.now();pressT=0;hb.classList.remove('pop');vib(12);if(!raf){last=0;raf=requestAnimationFrame(loop)}}
+ function start(e){e.stopPropagation();if(mode==='done')return;e.preventDefault();acOn();if(hum)hum.stop(1);hum=holdHum();mode='hold';t0=performance.now();pressT=0;hb.classList.remove('pop');vib(12);if(!raf){last=0;raf=requestAnimationFrame(loop)}}
  function end(e){if(e)e.stopPropagation();if(mode!=='hold')return;if(hum){hum.stop();hum=null}press.setAttribute('opacity',0);setScale(1,'transform .35s cubic-bezier(.3,1.5,.5,1)');
   if(performance.now()-t0<250){hb.classList.remove('shake');void hb.offsetWidth;hb.classList.add('shake');vib([20,40,20])}
   mode='recede';rp=p;rt=0;rd=260+420*p;if(!raf){last=0;raf=requestAnimationFrame(loop)}}
@@ -496,7 +496,11 @@ function makeHold(wrap,onDone,opt={}){
   hb.style.transition='none';hb.style.transform='';hb.classList.remove('pop');void hb.offsetWidth;hb.classList.add('pop');
   bg.setAttribute('fill','#001CAA');blobs.style.opacity=0;lb.style.opacity=0;
   fl.style.transition='none';fl.setAttribute('opacity','.28');requestAnimationFrame(()=>{fl.style.transition='opacity .4s ease-out';fl.setAttribute('opacity','0')});
+  wrap.classList.add('dn');
   dg.classList.add('on');onDone&&onDone()}
+ function cut(){if(hum){hum.stop();hum=null}press.setAttribute('opacity',0);setScale(1,'transform .35s cubic-bezier(.3,1.5,.5,1)');vib([20,40,20]);mode='recede';rp=p;rt=0;rd=260+420*p;opt.onBlocked&&opt.onBlocked()} /* 반납 불가 구역: 다 차기 전(60%)에 과태료 안내를 띄우고 버튼은 사그라들며 처음으로 */
+ function reset(){mode='idle';p=0;boost=1;fade=1;draw();dg.classList.remove('on');hb.classList.remove('pop');wrap.classList.remove('dn');bg.setAttribute('fill','#006CF4');lb.style.opacity=1}
+ wrap.hbBusy=()=>mode!=='idle';
  draw();
  hb.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(v=>hb.addEventListener(v,end));
  hb.addEventListener('contextmenu',e=>e.preventDefault());
@@ -548,7 +552,7 @@ function buildNav(){
  let redT=0,st=8,cam=null,zoom=1,red=false,arrived=false,pop=false,paused=false,page=0,last=0,alive=true,flow=0,started=performance.now()+650;
  /* 버튼 */
  const hbw=document.createElement('div');hbw.className='hbw sb';Object.assign(hbw.style,{left:pct(205,W),top:pct(781,H),width:pct(179,W),height:pct(56,H)});el.appendChild(hbw);
- makeHold(hbw,()=>{arrive();lockFx(true);setTimeout(()=>go('done','fade'),1300)},{blocked:()=>red&&!arrived,onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
+ makeHold(hbw,()=>{arrive();lockFx(true);setTimeout(()=>go('done','fade'),1300)},{onBlocked:()=>{if(pop)return;if(penT)penT.textContent=`가까운 반납 가능 구역은 ${zoneAhead()}m 앞이에요.`;pop=true;el.classList.add('pop')}}); /* '이용 종료' 대신: 1초 꾹 눌러야 반납 (반납 불가 구역에선 회색, 누르면 과태료 안내) */
  hs(18,781,179,56,()=>{if(arrived||pop)return;paused=!paused;el.classList.toggle('paused',paused)});
  const pBtns=[hs(18,744,179,56,()=>{pop=false;el.classList.remove('pop')}),hs(205,744,179,56,()=>{pop=false;el.classList.remove('pop');boost=1.8}),hs(130,810,142,30,()=>{lockFx();go('done','fade')})];
  pBtns.forEach(b=>b.style.display='none');
@@ -577,7 +581,7 @@ function buildNav(){
  function frame(now){
   if(!alive)return;if(!el.isConnected&&now-started>3000){alive=false;return}
   const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  pBtns.forEach(b=>b.style.display=pop?'':'none');hbw.classList.toggle('off',red&&!arrived);cardHs.style.display=arrived||col?'none':'';
+  pBtns.forEach(b=>b.style.display=pop?'':'none');if(!hbw.hbBusy())hbw.classList.toggle('off',red&&!arrived); /* 누르는 도중엔 색을 바꾸지 않음 */cardHs.style.display=arrived||col?'none':'';
   if(now>started&&!paused&&!pop&&!arrived){st+=NV.v*(red?.55:1)*boost*dt;if(!red)boost=Math.max(1,boost-dt*.4)}
   if(st>=NV.T){st=NV.T;arrive()}
   const{p,d}=navAt(st);const th=Math.atan2(-d[0],-d[1]);
