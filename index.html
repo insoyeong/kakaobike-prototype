@@ -703,7 +703,7 @@ function buildNav(){
   chEl.style.transform=panX||panY||nk>.001?`translate(${(panX+.4*nk)*u}px,${(panY-18*nk)*u}px) scale(${1+.273*nk})`:'';
   gdY+=((gd&&gd.done?44:0)-gdY)*Math.min(1,dt*4); /* 반납 가능 구역 도착: 지도를 살짝 내려 춘식이가 회색 구역에 걸치지 않게 */
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY+gdY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
-  {const sF=NV.T-126.7,on=!gd&&st>NV.L1+NV.LA+40; /* 마지막 직선 구간: 피그마 '목적지 근처' 지도로 */
+  {const sF=NV.T-126.7,on=!gd&&!red&&st>NV.L1+NV.LA+40; /* 반납 불가 구역 안에서는 '목적지 근처' 지도로 바꾸지 않음 (구역 빗금·길 안내가 가려짐) */ /* 마지막 직선 구간: 피그마 '목적지 근처' 지도로 */
    if(on!==nm.classList.contains('on'))nm.classList.toggle('on',on);
    if(on){const d=st-sF,FX=3406+202.9,FY=1644.46+522;nm.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY)*u}px) scale(${u*zoom}) translate(${-202.9}px,${-522+d}px)`;
     if(nmClip)nmClip.setAttribute('height',Math.max(0,1000-d))}}
