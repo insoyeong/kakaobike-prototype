@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"> <!-- iOS 26 웹 앱은 상태바 뒤에 깔린 화면을 흐리게(블러) 덮음 → 상태바를 불투명 흰색으로 두고 화면은 그 아래부터 -->
 <meta name="apple-mobile-web-app-title" content="카카오T바이크">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -243,7 +243,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .hbw{position:absolute;z-index:21;background:#fff;transition:opacity .45s,transform .45s cubic-bezier(.3,1.28,.5,1) .03s} /* '이용 종료' 자리에 꾹 눌러 반납하기 */
 .nav.col .hbw{transform:translateY(calc(var(--u)*145));transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .nav.pop .hbw{opacity:0;pointer-events:none}
-.hbr{position:absolute;z-index:5;background:#fff} /* 누르는 동안 버튼이 살짝 줄어들 때 아래 깔린 원래 버튼 그림이 테두리처럼 비치지 않게 가림 */
+.hbr{position:absolute;z-index:5;background:#fff}.tipf{z-index:6;pointer-events:none} /* 누르는 동안 버튼이 줄어들 때 아래 원래 버튼이 비치지 않게 흰 바탕, 말풍선은 버튼 위 */
 .hbw.off .bg{fill:#7E8593}.hbw.off .under,.hbw.off .bp{fill:#31363D} /* 반납 불가 구역: 같은 꾹 누르기, 색만 회색 (바탕 #7E8593, 차오름 #31363D) → 60% 차면 과태료 안내 */
 .hbw .hb{width:100%;height:100%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;line-height:0}
 .hbw .hb svg{display:block;width:100%;height:100%}
@@ -280,7 +280,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797518219';
+const BUILD='1797518733';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -344,7 +344,7 @@ function build(id){
   Object.assign(d.style,{left:pct(a[0],W),top:pct(a[1],H),width:pct(a[2],W),height:pct(a[3],H)});
   d.dataset.i=i;inn.appendChild(d)});
  if(s.fix)s.fix(inn);
- if(s.hold){const w=document.createElement('div');w.className='hbw hbr sb';const[x,y,ww,hh]=s.hold;Object.assign(w.style,{left:pct(x,W),top:pct(y,H),width:pct(ww,W),height:pct(hh,H)});inn.appendChild(w);makeHold(w,()=>setTimeout(()=>go('riding','push'),550),{label:'꾹 눌러 이용시작',done:'이용 시작',fit:1})} /* 찜한 바이크: 1초 꾹 눌러 이용 시작 (반납 버튼과 같은 애니메이션) */
+ if(s.hold){const w=document.createElement('div');w.className='hbw hbr sb';const[x,y,ww,hh]=s.hold;Object.assign(w.style,{left:pct(x,W),top:pct(y,H),width:pct(ww,W),height:pct(hh,H)});inn.appendChild(w);{const t=document.createElement('div');t.innerHTML=SV(s.pz.u,'sb tipf','clip-path:polygon(54.726% 86.270%,91.294% 86.270%,91.294% 90.503%,74.502% 90.503%,73.010% 91.110%,71.517% 90.503%,54.726% 90.503%)');inn.appendChild(t.firstElementChild)} /* 'QR 인증 없이 잠금해제!' 말풍선은 버튼 위에 그대로 보이게 */makeHold(w,()=>setTimeout(()=>go('riding','push'),550),{label:'꾹 눌러 이용시작',done:'이용 시작',fit:1})} /* 찜한 바이크: 1초 꾹 눌러 이용 시작 (반납 버튼과 같은 애니메이션) */
  if(s.walk)startWalk(inn);
  if(s.pz)panZoom(el,inn.querySelector('.pz'),s.pz);
  return el;
