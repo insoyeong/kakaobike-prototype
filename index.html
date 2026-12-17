@@ -330,7 +330,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797521026';
+const BUILD='1797521108';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -665,7 +665,7 @@ function pickFlow(){
  const d=document.createElement('div');d.id='pick';
  const F=[['전체 플로우','바이크 찾기부터 찜, 이용, 반납까지'],['위젯 플로우','홈 화면 위젯에서 바로 바이크 찜하기'],['잠금화면 플로우','이용 중 잠금화면에서 시간·요금 확인']];
  d.innerHTML=`<div class="pk0"><i><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="15.5" r="4"/><circle cx="18.5" cy="15.5" r="4"/><path d="M5.5 15.5 9.5 8h6l3 7.5M12 15.5 9.5 8"/></svg></i>카카오 T 바이크 프로토타입</div><h1>어떤 흐름으로<br>체험해 볼까요?</h1>
- <div class="trk">${F.map((f,k)=>`<div class="cd" data-k="${k}"><img src="s/i/mock${k+1}.webp" alt="${f[0]}" draggable="false"></div>`).join('')}</div>
+ <div class="trk">${F.map((f,k)=>`<div class="cd" data-k="${k}"><img src="s/i/phone${k+1}.webp" alt="${f[0]}" draggable="false"></div>`).join('')}</div>
  <div class="dots">${F.map(()=>'<i></i>').join('')}</div><div class="cap"><div><i class="n"></i><b></b><span></span></div></div>
  <button class="gob">체험하기<svg viewBox="0 0 16 16" fill="none" stroke="#191919" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>`;
  const cds=[...d.querySelectorAll('.cd')],dots=[...d.querySelectorAll('.dots i')],cap=d.querySelector('.cap'),capN=cap.querySelector('.n'),capB=cap.querySelector('b'),capS=cap.querySelector('span');
