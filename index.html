@@ -700,8 +700,8 @@ function buildNav(){
   const nowRed=!arrived&&NV.zones.some(z=>inPoly(p,z));
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red);if(red){redT=now;warnFx()}}
   if(!cam)cam={x:p[0],y:p[1],t:th};
-  cam.x=p[0];cam.y=p[1];let dth=(arrived&&!gd?0:th)-cam.t; /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
-  zoom+=(((red&&!gd?1.18:1)*(arrived&&!gd?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
+  cam.x=p[0];cam.y=p[1];let dth=th-cam.t; /* 도착해도 지도를 돌리거나 확대하지 않음 (도착 완료 화면은 피그마 지도가 덮음) */ /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
+  zoom+=(((red&&!gd?1.18:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
   if(!col&&!PP.size&&(panX||panY||pvX||pvY)){const K=220,C=21;pvX+=(-K*panX-C*pvX)*dt;pvY+=(-K*panY-C*pvY)*dt;panX+=pvX*dt;panY+=pvY*dt;if(Math.hypot(panX,panY)<.3&&Math.hypot(pvX,pvY)<3)panX=panY=pvX=pvY=0}else if(col){pvX=pvY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
   nk+=((!arrived&&(red||(gd&&!gd.done)||st>=NV.T-126.7)?1:0)-nk)*Math.min(1,dt*4); /* 피그마 '반납가능2'·서비스 불가·'반납 길 안내' 프레임처럼 춘식이를 62.4×106.5 크기로 */
@@ -709,11 +709,11 @@ function buildNav(){
   chEl.style.transform=panX||panY||nk>.001?`translate(${(panX+.4*nk)*u}px,${(panY-18*nk)*u}px) scale(${1+.273*nk})`:'';
   gdY+=((gd&&gd.done?44:0)-gdY)*Math.min(1,dt*4); /* 반납 가능 구역 도착: 지도를 살짝 내려 춘식이가 회색 구역에 걸치지 않게 */
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY+gdY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
-  {const sF=NV.T-126.7,on=!gd&&!red&&st>=sF; /* 피그마 경로가 춘식이 발끝부터 이어지는 구간에서만, 반납 불가 구역 안에서는 바꾸지 않음 (길·구역 표시가 가려졌음) */ /* 마지막 직선 구간: 피그마 '목적지 근처' 지도로 */
+  {const sF=NV.T-126.7,on=!gd&&arrived; /* 달리는 동안은 실시간 지도를 그대로 써서 도착 직전 지도가 갑자기 확대·이동되지 않게 함, 도착 완료 화면에서만 피그마 지도 */ /* 피그마 경로가 춘식이 발끝부터 이어지는 구간에서만, 반납 불가 구역 안에서는 바꾸지 않음 (길·구역 표시가 가려졌음) */ /* 마지막 직선 구간: 피그마 '목적지 근처' 지도로 */
    if(on!==nm.classList.contains('on'))nm.classList.toggle('on',on);
    if(on){const d=st-sF,FX=3406+202.9,FY=1644.46+522;nm.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY)*u}px) scale(${u*zoom}) translate(${-202.9}px,${-522+d}px)`;
     if(nmClip)nmClip.setAttribute('height',Math.max(0,1000-d))}}
-  const base=(red&&!gd?1.18:1)*(arrived&&!gd?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
+  const base=(red&&!gd?1.18:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
   const ct=`rotate(${-cam.t}rad) scale(${zk})`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('transform',`scale(${zk})`)}
   /* 앞쪽 경로만 */
