@@ -24,7 +24,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:n
 /* iOS 26 버그(WebKit 301108) 우회: 홈 화면 앱에서 화면 높이가 상태바만큼 짧게 잡혀 아래가 비는 문제 → 문서를 실제 화면 높이까지 늘림 */
 html.app{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)));overflow:hidden;overscroll-behavior:none}
 html.app body{min-height:inherit;overflow:hidden;overscroll-behavior:none}
-html.app #sbar{display:block;z-index:150}
+html.app #sbar{display:block;z-index:150;transition:background-color .3s}
+html.app:has(.nav.col) #sbar{background:#006CF4}html.app:has(.nav.col.red) #sbar{background:#E53935} /* 지도 끌어 카드가 접히면 상태바 뒤도 카드 색 (피그마: 파란 띠가 상태바까지) */
+/* --u는 JS가 넣는 px(--U)를 우선 사용: iOS Safari가 transform 안의 cqw 계산을 못 해 접힘 애니메이션이 안 되던 문제 */
 html.mob #stage{overflow:hidden;background:#fff}
 #a2hs{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.35);transition:opacity .3s;font-family:-apple-system,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased;word-break:keep-all}#a2hs.out{opacity:0}
 #a2hs .pg{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 44px) 32px calc(env(safe-area-inset-bottom) + 20px);overflow:auto;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;animation:a2up .5s cubic-bezier(.2,.8,.2,1)}@keyframes a2up{from{transform:translateY(100%)}}
@@ -50,7 +52,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 @media (max-width:599px){html,body{background:#fff}}
 @media (min-width:600px){#phone{position:relative;left:auto;top:auto;translate:none;height:auto;aspect-ratio:402/874;width:min(402px,(100dvh - 40px)*402/874);border-radius:44px;box-shadow:0 0 0 10px #1b1c1f,0 30px 80px rgba(0,0,0,.35)}}
 .scr{position:absolute;inset:0}
-.in{position:absolute;inset:0;--u:calc(100cqw/402)}
+.in{position:absolute;inset:0;--u:var(--U,calc(100cqw/402))}
 .scr img,.scr .svgi{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .pz{position:absolute;inset:0;transform-origin:0 0;touch-action:none}
 .sb{translate:0 calc(var(--U,0px)*var(--rem,0)*-1)}
@@ -86,7 +88,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 
 
 /* ===== 반납 완료 연출 ===== */
-.fin{background:#fff;overflow:hidden;--u:calc(100cqw/402)}
+.fin{background:#fff;overflow:hidden;--u:var(--U,calc(100cqw/402))}
 .fin .svgi{pointer-events:none}
 .fin .a{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 .fin .bg{animation:fBg .5s ease-out both}
@@ -118,7 +120,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 @keyframes fUp{from{opacity:0;transform:translateY(3.5%)}to{opacity:1;transform:none}}
 @keyframes fPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 /* ===== 실시간 주행(내비) 화면 ===== */
-.nav{--u:calc(100cqw/402);background:#eef0f3;overflow:hidden;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
+.nav{--u:var(--U,calc(100cqw/402));background:#eef0f3;overflow:hidden;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
 .nav .lay{position:absolute;inset:0;pointer-events:none}
 .nav .nearm{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0;opacity:0;transition:opacity .5s;visibility:hidden}.nav .nearm.on{opacity:1;visibility:visible}.nav .nearm .svgi>svg{overflow:visible} /* 목적지 근처: 피그마 컨펌 2 '반납가능2' 지도·경로를 그대로 깔고 달리는 만큼 아래로 흘림 */
 .nav .world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
@@ -253,7 +255,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .hbw .hb.pop{animation:hbPop .5s cubic-bezier(.2,.8,.3,1)}
 .hbw .dg{opacity:0}.hbw .dg.on{transition:opacity .25s ease .12s;opacity:1}
 /* ===== 바이크 사진 크게 보기 ===== */
-.ph{position:absolute;inset:0;z-index:40;--u:calc(100cqw/402)}
+.ph{position:absolute;inset:0;z-index:40;--u:var(--U,calc(100cqw/402))}
 .ph .dim{position:absolute;inset:calc(var(--u)*-400) 0;background:rgba(18,20,24,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .ph img{position:absolute;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;box-shadow:0 calc(var(--u)*10) calc(var(--u)*30) rgba(0,0,0,.25)}
 .ph .x{position:absolute;left:calc(var(--u)*171);width:calc(var(--u)*60);height:calc(var(--u)*60);border-radius:50%;background:#EEEFF1;display:grid;place-items:center;cursor:pointer}
@@ -261,7 +263,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 처음 화면: 프로토타입 3가지 중 고르기 ===== */
-#pick{--u:calc(100cqw/402);position:absolute;inset:0;z-index:200;background:#000;color:#fff;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;transition:opacity .35s;overflow:hidden;touch-action:none}
+#pick{--u:var(--U,calc(100cqw/402));position:absolute;inset:0;z-index:200;background:#000;color:#fff;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;transition:opacity .35s;overflow:hidden;touch-action:none}
 #pick .pk0{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*60);display:flex;align-items:center;gap:calc(var(--u)*7);font-size:calc(var(--u)*13);font-weight:700;color:#FFE600}
 #pick .pk0 i{width:calc(var(--u)*18);height:calc(var(--u)*18);border-radius:50%;background:#FFE600;display:grid;place-items:center}
 #pick .pk0 svg{width:72%;height:72%}
@@ -330,7 +332,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797521108';
+const BUILD='1797521472';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
