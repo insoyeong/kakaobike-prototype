@@ -27,7 +27,7 @@ html.app body{min-height:inherit;overflow:hidden;overscroll-behavior:none}
 html.app #sbar{display:none}
 html.mob #stage{overflow:hidden;background:#fff}
 html.mob #phone{overflow:visible}
-html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indicator"]{display:none} /* 진짜 아이폰 상태바가 있으니 디자인 속 가짜 상태바는 숨김 */
+html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indicator"],html.mob .stx,html.mob .fsb{display:none} /* 진짜 아이폰 상태바가 있으니 디자인 속 가짜 상태바는 숨김 */
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 /* 폰: 여백 없이 화면을 꽉 채움 — 크기·위치는 아래 fit()이 계산 */
 #phone{position:absolute;left:0;top:0;width:100vw;aspect-ratio:402/874;transform-origin:0 0;overflow:hidden;background:#fff;container-type:size;user-select:none;-webkit-user-select:none}
@@ -104,6 +104,7 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 /* ===== 실시간 주행(내비) 화면 ===== */
 .nav{--u:calc(100cqw/402);background:#eef0f3;overflow:hidden;font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif}
 .nav .lay{position:absolute;inset:0;pointer-events:none}
+.nav .nearm{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0;opacity:0;transition:opacity .5s;visibility:hidden}.nav .nearm.on{opacity:1;visibility:visible}.nav .nearm .svgi>svg{overflow:visible} /* 목적지 근처: 피그마 컨펌 2 '반납가능2' 지도·경로를 그대로 깔고 달리는 만큼 아래로 흘림 */
 .nav .world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
 .nav .world>*{position:absolute;left:0;top:0;transform-origin:0 0}
 .nav .tint{position:absolute;inset:0;background:linear-gradient(#EE3F3A 23%,rgba(238,63,58,0) 66%);opacity:0;transition:opacity .6s}
@@ -262,7 +263,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797486555';
+const BUILD='1797487157';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -482,7 +483,7 @@ function svgPatch(svg,r,bg,o){if(!svg)return null;
 /* 모든 화면이 같은 숫자를 쓰도록 한 곳에 모음: 요금 = 잠금해제 500원 + 분당 150원 */
 const TRIP={startMin:1,endMin:5,arrive:'8:48',km:2.4,fee:m=>500+150*m,hm:m=>'8:'+String(43+m).padStart(2,'0')}; /* 8:43 이용 시작 → 5분 → 8:48 도착·반납 (컨펌 2) */
 /* 상태바 시각: 피그마 윤곽선 글자를 지우고 같은 자리에 시각을 씀 */
-function statPatch(sv,t,fill,o=[0,0]){const e=svgPatch(sv,[30+o[0],15+o[1],50,25],0,{x:37+o[0],y:33.5+o[1],size:16.5,w:600,fill:fill||'#191919',t});if(e)e.style.fontFamily="-apple-system,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif";return e}
+function statPatch(sv,t,fill,o=[0,0]){const e=svgPatch(sv,[30+o[0],15+o[1],50,25],0,{x:37+o[0],y:33.5+o[1],size:16.5,w:600,fill:fill||'#191919',t});if(e)e.style.fontFamily="-apple-system,'SF Pro Text','Apple SD Gothic Neo',system-ui,sans-serif";if(e)e.classList.add('stx');return e}
 
 /* ===== 꾹 눌러 반납하기: 레퍼런스(hold-to-return-button.html)의 그래픽·타이밍·수치를 그대로 옮김 ===== */
 const HB_F482=[-3.67,12.34,-3.67,3.87,3.19,-2.99,11.65,-2.99,16.95,26.22,-2.99,32.10,6.95,27.63,15.08,25.44,19.06,25.65,23.92,28.16,27.70,31.40,32.58,38.91,43.88,30.81,58.99,17.24,58.99,13.33,3.94,58.99,-3.67,51.38,-3.67,41.99,12.34];
@@ -584,7 +585,7 @@ function buildNav(){
    </svg>
    ${NAVLBL.map(([n,x,y])=>{const t=lblType(n);return `<div class="lbl ${t}" style="left:${x}px;top:${y}px"><div>${t==='w'?'':`<i style="background:${LBLI[t][0]}"><svg viewBox="0 0 10 10">${LBLI[t][1]}</svg></i>`}<span>${n.replace(' ','<br>')}</span></div></div>`}).join('')}
    <div class="dest" style="left:${NV.D[0]}px;top:${NV.D[1]}px"><div>단국대학교 정문</div></div><div class="zmk"><svg viewBox="3615.77 922.934 107 33" fill="none"><rect x="3615.77" y="922.934" width="107" height="33" rx="6" fill="#006CF4"/><path d="M3633.48 940.969H3626.83V934.009H3628.54V936.049H3631.77V934.009H3633.48V940.969ZM3637.24 943.444H3635.53V933.634H3637.24V936.604H3639.01V938.164H3637.24V943.444ZM3637.69 946.834H3628.32V942.304H3630.06V945.334H3637.69V946.834ZM3631.77 939.469V937.519H3628.54V939.469H3631.77ZM3650.54 946.909H3641.58V940.909H3643.29V942.514H3648.83V940.909H3650.54V946.909ZM3648.3 939.409C3647.56 939.549 3646.72 939.639 3645.77 939.679C3644.83 939.719 3643.87 939.739 3642.89 939.739H3640.28V933.934H3641.99V938.254H3642.89C3643.82 938.254 3644.73 938.239 3645.62 938.209C3646.52 938.179 3647.41 938.094 3648.3 937.954V939.409ZM3650.57 940.309H3648.86V933.634H3650.57V935.659H3652.34V937.219H3650.57V940.309ZM3648.83 945.409V943.939H3643.29V945.409H3648.83ZM3655.77 944.059C3656.61 943.609 3657.35 943.094 3658 942.514C3658.65 941.934 3659.21 941.309 3659.67 940.639C3660.14 939.969 3660.5 939.269 3660.76 938.539C3661.03 937.799 3661.2 937.049 3661.26 936.289H3656.59V934.759H3663.06C3663.07 936.039 3662.91 937.214 3662.58 938.284C3662.26 939.354 3661.82 940.324 3661.26 941.194C3660.7 942.064 3660.04 942.839 3659.29 943.519C3658.54 944.199 3657.74 944.784 3656.89 945.274L3655.77 944.059ZM3666.73 947.059H3665.02V933.634H3666.73V938.779H3668.65V940.369H3666.73V947.059ZM3681.77 940.849H3669.11V939.349H3681.77V940.849ZM3680.39 938.104H3670.72V933.769H3672.43V936.604H3680.39V938.104ZM3680.26 945.634C3680.11 945.944 3679.86 946.209 3679.52 946.429C3679.19 946.659 3678.76 946.839 3678.23 946.969C3677.7 947.099 3677.06 947.174 3676.3 947.194C3675.73 947.214 3675.16 947.214 3674.59 947.194C3673.83 947.174 3673.18 947.099 3672.65 946.969C3672.12 946.839 3671.69 946.659 3671.35 946.429C3671.02 946.209 3670.77 945.944 3670.61 945.634C3670.46 945.314 3670.39 944.964 3670.39 944.584C3670.39 944.204 3670.46 943.859 3670.61 943.549C3670.77 943.229 3671.02 942.959 3671.35 942.739C3671.69 942.509 3672.12 942.329 3672.65 942.199C3673.18 942.069 3673.83 941.994 3674.59 941.974C3675.16 941.954 3675.73 941.954 3676.3 941.974C3677.06 941.994 3677.7 942.069 3678.23 942.199C3678.76 942.329 3679.19 942.509 3679.52 942.739C3679.86 942.959 3680.11 943.229 3680.26 943.549C3680.42 943.859 3680.5 944.204 3680.5 944.584C3680.5 944.964 3680.42 945.314 3680.26 945.634ZM3678.29 945.319C3678.48 945.219 3678.62 945.109 3678.7 944.989C3678.78 944.859 3678.82 944.724 3678.82 944.584C3678.82 944.444 3678.78 944.314 3678.7 944.194C3678.62 944.064 3678.48 943.949 3678.29 943.849C3678.1 943.749 3677.84 943.669 3677.51 943.609C3677.19 943.539 3676.79 943.494 3676.3 943.474C3675.73 943.454 3675.16 943.454 3674.59 943.474C3674.1 943.494 3673.69 943.539 3673.36 943.609C3673.04 943.669 3672.78 943.749 3672.59 943.849C3672.4 943.949 3672.27 944.064 3672.19 944.194C3672.11 944.314 3672.07 944.444 3672.07 944.584C3672.07 944.724 3672.11 944.859 3672.19 944.989C3672.27 945.109 3672.4 945.219 3672.59 945.319C3672.78 945.419 3673.04 945.504 3673.36 945.574C3673.69 945.644 3674.1 945.684 3674.59 945.694C3675.16 945.714 3675.73 945.714 3676.3 945.694C3676.79 945.684 3677.19 945.644 3677.51 945.574C3677.84 945.504 3678.1 945.419 3678.29 945.319ZM3698.09 941.539H3692.57V947.059H3690.8V941.539H3685.43V940.009H3694.34C3694.5 939.279 3694.62 938.534 3694.71 937.774C3694.81 937.014 3694.87 936.309 3694.89 935.659H3686.79V934.129H3696.66C3696.64 935.189 3696.58 936.214 3696.48 937.204C3696.39 938.194 3696.26 939.129 3696.08 940.009H3698.09V941.539ZM3710.31 941.419H3708.6V939.724H3705.48C3705.16 940.044 3704.77 940.299 3704.31 940.489C3703.86 940.669 3703.36 940.759 3702.82 940.759C3702.28 940.759 3701.79 940.669 3701.34 940.489C3700.89 940.309 3700.5 940.064 3700.17 939.754C3699.85 939.434 3699.6 939.064 3699.42 938.644C3699.24 938.224 3699.15 937.774 3699.15 937.294C3699.15 936.814 3699.24 936.364 3699.42 935.944C3699.6 935.524 3699.85 935.159 3700.17 934.849C3700.5 934.529 3700.89 934.279 3701.34 934.099C3701.79 933.919 3702.28 933.829 3702.82 933.829C3703.38 933.829 3703.89 933.929 3704.35 934.129C3704.82 934.319 3705.22 934.584 3705.54 934.924H3708.6V933.634H3710.31V941.419ZM3710.28 947.134H3708.57V943.519H3700.87V942.019H3710.28V947.134ZM3703.63 939.109C3703.88 938.999 3704.09 938.859 3704.26 938.689C3704.43 938.509 3704.56 938.299 3704.65 938.059C3704.74 937.819 3704.79 937.564 3704.79 937.294C3704.79 937.024 3704.74 936.769 3704.65 936.529C3704.56 936.289 3704.43 936.084 3704.26 935.914C3704.09 935.734 3703.88 935.594 3703.63 935.494C3703.39 935.384 3703.12 935.329 3702.82 935.329C3702.52 935.329 3702.25 935.384 3702 935.494C3701.76 935.594 3701.55 935.734 3701.38 935.914C3701.21 936.084 3701.08 936.289 3700.99 936.529C3700.9 936.769 3700.86 937.024 3700.86 937.294C3700.86 937.564 3700.9 937.819 3700.99 938.059C3701.08 938.299 3701.21 938.509 3701.38 938.689C3701.55 938.859 3701.76 938.999 3702 939.109C3702.25 939.209 3702.52 939.259 3702.82 939.259C3703.12 939.259 3703.39 939.209 3703.63 939.109ZM3708.6 938.224V936.424H3706.39C3706.46 936.694 3706.5 936.984 3706.5 937.294C3706.5 937.634 3706.45 937.944 3706.36 938.224H3708.6Z" fill="white"/></svg></div>
- </div></div>
+ </div><div class="nearm">${SV('f_near_map')}${SV('f_near_route','nrt')}</div></div>
  <div class="tint"></div>
  ${SV('char','char full mid')}
  ${SV('n_bear','bear mid','inset:auto;left:calc(var(--u)*156);top:calc(var(--u)*506);width:calc(var(--u)*108);height:calc(var(--u)*108)')}
@@ -601,7 +602,8 @@ function buildNav(){
  ${SV('n_arrive','arr')}${SV('f_arrive_bg','farr full')}${SV('f_arrive_card','farc full')}
  <div class="mini sb"><div class="sos"><svg viewBox="30 651 18 18" fill="none"><path d="M34.5 664.5V660C34.5 658.807 34.9741 657.662 35.818 656.818C36.6619 655.974 37.8065 655.5 39 655.5C40.1935 655.5 41.3381 655.974 42.182 656.818C43.0259 657.662 43.5 658.807 43.5 660V664.5" stroke-linecap="round" stroke="#E53935"/><path d="M39 652.5V654M32.5 655L33.6 656.1M45.5 655L44.4 656.1" stroke-linecap="round" stroke="#E53935"/><rect x="33" y="665.5" width="12" height="1.5" rx="0.75" fill="#E53935"/></svg></div><div class="peek"><div class="grab"></div></div></div>
  <div class="dim"></div>${SV('n_pen','pen sb','bottom:auto')}`;
- const lbls=el.querySelectorAll('.lbl');
+ const lbls=el.querySelectorAll('.lbl'),nm=el.querySelector('.nearm');let nmClip=null;
+ {const rs=el.querySelector('.nrt svg'),g=rs&&rs.querySelector('g');if(g){const NS='http://www.w3.org/2000/svg',cp=document.createElementNS(NS,'clipPath');cp.id='nmclip';const r=document.createElementNS(NS,'rect');r.setAttribute('x',3000);r.setAttribute('y',1644.46+522-1000);r.setAttribute('width',2000);r.setAttribute('height',1000);cp.appendChild(r);rs.appendChild(cp);g.setAttribute('clip-path','url(#nmclip)');nmClip=r}} /* 지나온 경로(춘식이 아래)는 안 보이게 */
  const q=c=>el.querySelector(c),world=q('.world'),ro=q('.ro'),ri=q('.ri'),chev=[...el.querySelectorAll('.chev path')],dest=q('.dest'),dc=q('.dc'),dcg=q('.dcg'),tm=q('.tm'),dsb=q('.ds b'),ic=q('.ic'),fill=q('.bar .f'),faces=el.querySelectorAll('.bar .svgi,.bar .slf'),pr=q('.pr'),pages=q('.pages');
  const hs=(x,y,w,h,fn)=>{const d=document.createElement('div');d.className='nhs'+(y>500?' sb':'');Object.assign(d.style,{left:pct(x,W),top:pct(y,H),width:pct(w,W),height:pct(h,H)});d.addEventListener('pointerup',e=>{e.stopPropagation();fn(e)});el.appendChild(d);return d};
  /* 숫자 맞추기: 도착 카드 요금·시간, 하단 시트 남은 거리, 과태료 팝업의 반납 가능 구역까지 거리 */
@@ -613,7 +615,7 @@ function buildNav(){
    pp.setAttribute('transform',`translate(${(x0-80.7).toFixed(2)} 0)`);tx.setAttribute('x',(x0+137.4+5.3).toFixed(2));ps.setAttribute('transform',`translate(${(x0+137.4+5.3+nw+5.6-268.3).toFixed(2)} 0)`)};
   return{set,get textContent(){return tx.textContent},set textContent(v){const m=/(\d+m)/.exec(v);set(m?m[1]:v)}}})();
  /* 빨간 선 경로: 왼쪽 길로 가다가 첫 골목(x=97)에서 꺾어 내려가면 바로 반납 가능 구역 (사용자 제안, 더 가까움) */
- const ALT_X=97,ALT_DY=100,altS0=NV.L1+NV.LA+(NV.B[0]-NV.R-ALT_X),canAlt=()=>st<altS0-4;
+ const ALT_X=97,ALT_DY=34, /* 피그마 '반납 길 안내': 위로 가다 왼쪽 골목 조금 안 링 */altS0=NV.L1+NV.LA+(NV.B[0]-NV.R-ALT_X),canAlt=()=>st<altS0-4;
  const gAt=s=>gd&&gd.alt&&s>gd.s0?{p:[ALT_X,NV.B[1]+(s-gd.s0)],d:[0,1]}:navAt(s);
  const zoneAhead=()=>{if(canAlt())return Math.max(10,Math.round((altS0-st+12)*NV.m/10)*10);let s2=st;while(s2<NV.T&&NV.zones.some(z=>inPoly(navAt(s2).p,z)))s2+=2;return Math.max(10,Math.round((s2-st)*NV.m/10)*10)};
  /* ===== 반납 구역까지 길 안내: 목적지 대신 가장 가까운 반납 가능 구역이 최우선 ===== */
@@ -641,7 +643,7 @@ function buildNav(){
  let uz=1,pinching=false;const PP=new Map();let pz0=null,lastTap=0;
  const ptU=e=>{const r=phone.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  let col=false,colT=0,mv0=null,mvL=null,panX=0,panY=0,pvX=0,pvY=0; /* 손가락으로 지도 끌기: 화면 기준 이동량 */
- const chEl=el.querySelector('.char');chEl.style.transition='opacity .45s';
+ const chEl=el.querySelector('.char');chEl.style.transition='opacity .45s';chEl.style.transformOrigin='50.373% 59.725%';let nk=0;
  const setCol=v=>{if(v===col)return;col=v;el.classList.toggle('col',v)};
  const relax=(ms=600)=>{clearTimeout(colT);colT=setTimeout(()=>{PP.clear();mv0=mvL=null;pz0=null;pinching=false;setCol(false)},ms)}; /* 지도를 안 만진 지 0.6초 뒤 원래대로 (구역과 관계없이) */
  el.querySelectorAll('.mini>*').forEach(m=>m.addEventListener('pointerup',e=>{e.stopPropagation();clearTimeout(colT);setCol(false)})); /* 접힌 바나 긴급 버튼을 누르면 바로 펼침 */
@@ -667,13 +669,18 @@ function buildNav(){
   if(nowRed!==red){red=nowRed;el.classList.toggle('red',red);if(red){redT=now;warnFx()}}
   if(!cam)cam={x:p[0],y:p[1],t:th};
   cam.x=p[0];cam.y=p[1];let dth=(arrived&&!gd?0:th)-cam.t; /* 반납 가능 구역 도착은 지도를 도착한 그대로 둠 */dth=Math.atan2(Math.sin(dth),Math.cos(dth)); /* 항상 짧은 쪽으로 회전 (-0 → -π 뒤집힘 방지) */ /* 도착하면 지도를 북쪽 위로 바로 세움 (피그마 도착 완료 화면) */cam.t+=dth*Math.min(1,dt*7);
-  zoom+=(((red?1.18:1)*(arrived&&!gd?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
+  zoom+=(((red&&!gd?1.18:1)*(arrived&&!gd?1.06:1)*uz)-zoom)*Math.min(1,dt*(pinching?20:3));
   const u=phone.clientWidth/W;
   if(!col&&!PP.size&&(panX||panY||pvX||pvY)){const K=220,C=21;pvX+=(-K*panX-C*pvX)*dt;pvY+=(-K*panY-C*pvY)*dt;panX+=pvX*dt;panY+=pvY*dt;if(Math.hypot(panX,panY)<.3&&Math.hypot(pvX,pvY)<3)panX=panY=pvX=pvY=0}else if(col){pvX=pvY=0} /* 바가 돌아올 때 지도도 캐릭터 중심으로 부드럽게 복귀 */
-  chEl.style.transform=panX||panY?`translate(${panX*u}px,${panY*u}px)`:'';
-  gdY+=((gd&&gd.done?26:0)-gdY)*Math.min(1,dt*4); /* 반납 가능 구역 도착: 지도를 살짝 내려 춘식이가 회색 구역에 걸치지 않게 */
+  nk+=((!arrived&&(red||(gd&&!gd.done)||st>NV.L1+NV.LA+40)?1:0)-nk)*Math.min(1,dt*4); /* 피그마 '반납가능2'·서비스 불가·'반납 길 안내' 프레임처럼 춘식이를 62.4×106.5 크기로 */
+  chEl.style.transform=panX||panY||nk>.001?`translate(${(panX+.4*nk)*u}px,${(panY-18*nk)*u}px) scale(${1+.273*nk})`:'';
+  gdY+=((gd&&gd.done?44:0)-gdY)*Math.min(1,dt*4); /* 반납 가능 구역 도착: 지도를 살짝 내려 춘식이가 회색 구역에 걸치지 않게 */
   world.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY+gdY)*u}px) scale(${u*zoom}) rotate(${cam.t}rad) translate(${-cam.x}px,${-cam.y}px)`;
-  const base=(red?1.18:1)*(arrived&&!gd?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
+  {const sF=NV.T-126.7,on=!gd&&st>NV.L1+NV.LA+40; /* 마지막 직선 구간: 피그마 '목적지 근처' 지도로 */
+   if(on!==nm.classList.contains('on'))nm.classList.toggle('on',on);
+   if(on){const d=st-sF,FX=3406+202.9,FY=1644.46+522;nm.style.transform=`translate(${(NV.C[0]+panX)*u}px,${(NV.C[1]-REM*.5+panY)*u}px) scale(${u*zoom}) translate(${-202.9}px,${-522+d}px)`;
+    if(nmClip)nmClip.setAttribute('height',Math.max(0,1000-d))}}
+  const base=(red&&!gd?1.18:1)*(arrived&&!gd?1.06:1),zk=base/zoom; /* 직접 확대한 만큼은 아이콘·경로 굵기 유지 */
   const ct=`rotate(${-cam.t}rad) scale(${zk})`;dest.style.transform=ct;lbls.forEach(l=>l.style.transform=ct);
   if(Math.abs(zk-(el._zk||1))>.002){el._zk=zk;ro.setAttribute('stroke-width',13*zk);ri.setAttribute('stroke-width',10*zk);dc.setAttribute('transform',`scale(${zk})`)}
   /* 앞쪽 경로만 */
@@ -947,7 +954,7 @@ phone.addEventListener('pointerup',e=>{
  if(dist<10&&s.bg)return go(s.bg[0],s.bg[1]);
 });
 /* 미리 불러오기 */
-const files=[...new Set(Object.values(S).flatMap(s=>[s.pz||s.fin?null:s.img,s.blink].filter(Boolean)).concat(['g_base','g_route','r_route','g_sheet','g_top','r_base','r_sheet','r_top','r_btn','r_toast','r_pin','r_loc','char','n_zones','n_bot_g','n_bot_r','n_status','n_bike','n_face','n_face_r','n_arrive','f_arrive_bg','f_arrive_card','n_bear','n_pen','n_card_g','n_card_r','n_turn','map_m','map_u','guide_m','guide_u','reserved_m','reserved_u','photo_fg','d_bg','d_arc','d_bear','d_title','d_price','d_meta','d_card','d_icons','d_btn','d_chrome']))];
+const files=[...new Set(Object.values(S).flatMap(s=>[s.pz||s.fin?null:s.img,s.blink].filter(Boolean)).concat(['g_base','g_route','r_route','g_sheet','g_top','r_base','r_sheet','r_top','r_btn','r_toast','r_pin','r_loc','char','n_zones','n_bot_g','n_bot_r','n_status','n_bike','n_face','n_face_r','n_arrive','f_arrive_bg','f_arrive_card','f_near_map','f_near_route','n_bear','n_pen','n_card_g','n_card_r','n_turn','map_m','map_u','guide_m','guide_u','reserved_m','reserved_u','photo_fg','d_bg','d_arc','d_bear','d_title','d_price','d_meta','d_card','d_icons','d_btn','d_chrome']))];
 let n=0;const prog=document.getElementById('prog');prog.textContent=`0 / ${files.length}`;
 Promise.all([Promise.race([Promise.all(["700 10px 'Kakao Big Sans'","800 10px 'Kakao Big Sans'","400 10px 'Kakao Small Sans'","700 10px 'Kakao Small Sans'"].map(f=>document.fonts.load(f,'0123456789분원이용중'))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}),fetch('s/nav_map.svg').then(r=>r.text()).then(t=>{NAVMAP=t.replace(/^[\s\S]*?<svg/,'<svg')})].concat(files.map(f=>fetch(`s/${f}.svg`).then(r=>r.text()).then(t=>{if(/_m$|_u$|^r_loc$/.test(f))t=t.replace(/<foreignObject[^>]*>\s*<div[^>]*backdrop-filter[^>]*?(\/>|>\s*<\/div>)\s*<\/foreignObject>/g,'');
   if(f==='guide_m')t=t.replace(/(<g id="Vector 551 \(Stroke\)"[^>]*>)[\s\S]*?<\/g>/,'$1<path d="M231.606 281.566H264.727Q267.854 281.566 267.854 284.694V330.661" fill="none" stroke="#92949B" stroke-width="5.213"/></g>');
