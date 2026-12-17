@@ -318,7 +318,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797520095';
+const BUILD='1797520179';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -647,13 +647,13 @@ function makeHold(wrap,onDone,opt={}){
 
 /* ===== 프로토타입 고르기: 1 전체 플로우(카카오 바이크 홈부터) · 2 위젯 플로우(위젯 '바이크 찜' → 찜한 화면) · 3 잠금화면 라이브 액티비티 ===== */
 let FLOW=0;
-function startFlow(f){FLOW=f;S.home.hs[0][4]=f===2?'reserved':'map';go(f===1?'map':f===2?'home':'riding','fade')}
+function startFlow(f){FLOW=f;S.home.hs[0][4]=f===2?'guide':'map';go(f===1?'map':f===2?'home':'riding','fade')}
 function pickFlow(){
  const q=+(new URLSearchParams(location.search).get('flow')||0);if(q>=1&&q<=3)return startFlow(q);
  const d=document.createElement('div');d.id='pick';
  d.innerHTML=`<div class="pk0">카카오 T 바이크 · 프로토타입</div><h1>어떤 흐름을<br>체험해 볼까요?</h1>`+[
   ['전체 플로우','카카오 T 바이크 홈에서 바이크를 찾고, 찜하고, 타고, 반납까지 전부 해봐요.'],
-  ['위젯 플로우','홈 화면 위젯에서 \u2018바이크 찜\u2019을 누르면 찜한 바이크 화면부터 바로 시작해요.'],
+  ['위젯 플로우','홈 화면 위젯에서 \u2018바이크 찜\u2019을 누르면 가까운 바이크를 고르고 찜하는 단계부터 시작해요.'],
   ['잠금화면 플로우','이용 중에 화면 위쪽을 아래로 쓸어내리면 잠금화면에서 이용 현황을 볼 수 있어요.']
  ].map(([b,s],k)=>`<button data-f="${k+1}"><i class="n">${k+1}</i><div><b>${b}</b><span>${s}</span></div></button>`).join('');
  d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{startFlow(+b.dataset.f);d.style.opacity=0;setTimeout(()=>d.remove(),300)}));
