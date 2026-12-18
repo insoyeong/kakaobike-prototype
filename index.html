@@ -211,7 +211,18 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 /* 도착 후 안내 종료 (사용자 피그마 '도착완료' → '도착완료-1' 길 안내 종료 알림 → '도착후 이용' 화면들) */
 .nav .pa{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s}
 .nav.pa-on .pa{opacity:1}
-.nav.pa-on .card,.nav.pa-on .arr,.nav.pa-on .farc{visibility:hidden}
+.nav.pa-on .card,.nav.pa-on:not(.pa-g) .arr,.nav.pa-on .farc{visibility:hidden}
+.nav.pa-pz .rsm{opacity:1}
+/* 반납 구역 길 안내로 도착한 경우: 실제 지도·춘식이 그대로, 카드·알림·깃발·시트만 같은 흐름 */
+.nav.pa-g .pw .am,.nav.pa-g .pw .po,.nav.pa-g .pa .as,.nav.pa-g .pa .ac{display:none}
+.nav.pa-g:not(.pa-p) .pa .pas,.nav.pa-g:not(.pa-p) .pa .ps{opacity:0}
+.nav.pa-g .pab{translate:calc(var(--u)*-2.227) calc(var(--u)*5.124)}
+.nav.pa-g .bear{opacity:0!important;transition:none}
+.nav.pa-g .pat{translate:0 calc(var(--u)*10)}
+.nav.pa-g .arr{transform-origin:50% 13.8%;transition:transform .5s cubic-bezier(.5,0,.2,1),opacity .3s .2s}
+.nav.pa-g.pa-p .arr{transform:scaleY(.28);opacity:0}
+.nav.pa-g.pa-p .bot{opacity:0;transition:opacity .3s}
+.nav.pa-g.pa-p .char{opacity:1!important;transition:opacity .35s .35s!important}
 .pa .pw{position:absolute;inset:0;transition:transform .7s cubic-bezier(.45,0,.2,1)}
 .pa .pwp,.pa .po{position:absolute;inset:0}
 .pa .po{transform:translate(calc(var(--u)*6.314),calc(var(--u)*58.831))}
@@ -262,11 +273,11 @@ html.app [id^="Status Bar"],html.mob [id^="Status Bar"],html.mob [id="Home Indic
 .nav .pause{position:absolute;left:50%;top:calc(var(--u)*560);transform:translateX(-50%);background:rgba(25,28,33,.78);color:#fff;font-size:calc(var(--u)*13);padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:99px;opacity:0;transition:opacity .3s}
 .nav .pzc{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}.nav.paused .pzc{opacity:1} /* 일시정지: 카드가 회색(반납 불가 구역에선 갈색)으로 (피그마 '이용 중 _ 일시정지') */
 .nav .pzc>*{position:absolute}
-.nav .pzc .s{left:calc(var(--u)*29.4);top:calc(var(--u)*27);width:calc(var(--u)*367.2);height:calc(var(--u)*81);border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0;background:linear-gradient(90deg,#4D5665,#353B46)}
+.nav .pzc .s{left:calc(var(--u)*29.4);top:calc(var(--u)*27);width:calc(var(--u)*367.2);height:calc(var(--u)*81);border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0;background:linear-gradient(90deg,#444A54,#262A32)}
 .nav .pzc .b{left:calc(var(--u)*29.4);top:calc(var(--u)*65.55);width:calc(var(--u)*367.2);height:calc(var(--u)*96);border-radius:calc(var(--u)*12);background:#59616F}
 .nav.red .pzc .s{background:linear-gradient(90deg,#654C4C,#453535)}.nav.red .pzc .b{background:#6F5959}
 .nav .pzc .dot{left:calc(var(--u)*50);top:calc(var(--u)*44.05);width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:#fff}
-.nav .pzc .st{right:calc(var(--u)*51);top:calc(var(--u)*36.5);font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;font-size:calc(var(--u)*14);line-height:calc(var(--u)*20);color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.nav .pzc .st{right:calc(var(--u)*50.5);top:calc(var(--u)*34);font-family:'Kakao Small Sans',-apple-system,system-ui,sans-serif;font-size:calc(var(--u)*14);line-height:calc(var(--u)*20);color:#fff;white-space:nowrap;letter-spacing:-.01em}
 .nav .pzc .st.u{text-decoration:underline}
 .nav .pzc .dd{top:calc(var(--u)*148.55);width:calc(var(--u)*10);height:calc(var(--u)*2);border-radius:1px;background:#fff}.nav .pzc .dd+.dd{opacity:.6;background:#D9D9D9}
 .nav .pzl{position:absolute;left:calc(var(--u)*302);top:calc(var(--u)*78);width:calc(var(--u)*100);height:calc(var(--u)*22);opacity:0;transition:opacity .3s}
@@ -376,7 +387,7 @@ const S={
 };
 const phone=document.getElementById('phone');
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새로 불러오기 */
-const BUILD='1797602396';
+const BUILD='1797604304';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 /* 폰에서 여백 없이 꽉 채우기: 가로를 꽉 채우고, 남는 세로는
    ① 가짜 상태바(위)·홈 바(아래)를 잘라내고 ② 그래도 모자라면 세로를 아주 살짝 눌러 맞춤 */
@@ -849,7 +860,7 @@ function buildNav(){
   if(PP.size===0&&!e.target.closest('.nhs')){const now=performance.now();if(now-lastTap<300){uz=uz>1.3?1:1.8;lastTap=0}else lastTap=now}};
  addEventListener('pointerup',pend,true);addEventListener('pointercancel',pend,true); /* 손을 어디서 떼든(접힌 바 위 포함) 놓친 손가락이 남지 않게 */
  el.addEventListener('wheel',e=>{e.preventDefault();if((!arrived||post>=4)&&!pop){setCol(true);relax()}uz=Math.min(2.6,Math.max(.6,uz*Math.exp(-e.deltaY*.004)))},{passive:false});
- function arrive(){if(arrived)return;arrived=true; /* 하단바가 올라올 때는 소리 없음 (사용자 요청) */setCol(false);if(!gd){const m=curM(),X=3843,Y=1644.46;statPatch(q('.farr svg'),TRIP.hm(m),0,[X,Y]);if(m!==TRIP.endMin){const sv=q('.farc svg');svgPatch(sv,[X+262,Y+78,110,26],0,{x:X+366,y:Y+99.5,a:'end',size:19,w:700,big:1,fill:'#fff',t:`요금 ${TRIP.fee(m).toLocaleString('ko-KR')}원`});svgPatch(sv,[X+310,Y+106,62,22],0,{x:X+366,y:Y+124,a:'end',size:16,fill:'#fff',t:`${m}분 이용`})}} /* 피그마 좌표 그대로인 SVG라 프레임 원점만큼 더함 */el.classList.add('arrived');el.classList.remove('red','paused');if(!gd)postSeq();sheetT.forEach(t=>{t.dataset.t=1e15;t.textContent='지금 여기에 반납할 수 있어요'});paused=false;red=false} /* 컨펌 2 '도착 완료': 목적지에 닿으면 도착 완료 카드 + 깃발 춘식이 */
+ function arrive(){if(arrived)return;arrived=true; /* 하단바가 올라올 때는 소리 없음 (사용자 요청) */setCol(false);if(!gd){const m=curM(),X=3843,Y=1644.46;statPatch(q('.farr svg'),TRIP.hm(m),0,[X,Y]);if(m!==TRIP.endMin){const sv=q('.farc svg');svgPatch(sv,[X+262,Y+78,110,26],0,{x:X+366,y:Y+99.5,a:'end',size:19,w:700,big:1,fill:'#fff',t:`요금 ${TRIP.fee(m).toLocaleString('ko-KR')}원`});svgPatch(sv,[X+310,Y+106,62,22],0,{x:X+366,y:Y+124,a:'end',size:16,fill:'#fff',t:`${m}분 이용`})}} /* 피그마 좌표 그대로인 SVG라 프레임 원점만큼 더함 */el.classList.add('arrived');el.classList.remove('red','paused');postSeq();sheetT.forEach(t=>{t.dataset.t=1e15;t.textContent='지금 여기에 반납할 수 있어요'});paused=false;red=false} /* 컨펌 2 '도착 완료': 목적지에 닿으면 도착 완료 카드 + 깃발 춘식이 */
 
  /* ===== 도착 후: 1초 뒤 '길 안내를 종료할게요' 알림(테두리 5초) → 띵 + 춘식이가 깃발을 내려놓고 다시 자전거에 → 사용자 피그마 '도착후 이용' 화면 ===== */
  let post=0;const paT=[],paTx=[];
@@ -857,7 +868,7 @@ function buildNav(){
   const ac=q('.ac svg');paTx.acF=X(ac,[262,78,110,26],{x:366.5,y:97.2,a:'end',size:17.5,w:700,big:1,fill:'#fff',t:''});paTx.acM=X(ac,[310,106,62,22],{x:366.8,y:123.3,a:'end',size:14.1,fill:'#fff',t:''});
   ['.cg svg','.cp svg'].forEach(c=>{const sv=q(c);paTx.push([X(sv,[46,70,64,22],{x:49.5,y:85.25,size:14,fill:'#fff',t:''}),X(sv,[35,114,112,28],{x:37.5,y:136.25,size:22.77,w:700,big:1,fill:'#fff',t:''})])})}
  const toastHs=hs(119.5,463,163,41,()=>{if(post!==2)return;paT.forEach(clearTimeout);post=1;el.classList.remove('pa-ts','pa-t')});toastHs.style.display='none'; /* 알림을 누르면 안내 계속 */
- function postSeq(){post=1;const m=curM();if(paTx.acF){paTx.acF.textContent=`요금 ${TRIP.fee(m).toLocaleString('ko-KR')}원`;paTx.acM.textContent=`${m}분 이용`}el.classList.add('pa-on');
+ function postSeq(){post=1;if(gd){el.classList.add('pa-g');toastHs.style.top=pct(473,H)}const m=curM();if(paTx.acF){paTx.acF.textContent=`요금 ${TRIP.fee(m).toLocaleString('ko-KR')}원`;paTx.acM.textContent=`${m}분 이용`}el.classList.add('pa-on');
   paT.push(setTimeout(()=>{post=2;el.classList.add('pa-t','pa-ts');toastHs.style.display=''},1000));
   paT.push(setTimeout(endGuide,6000))}
  function endGuide(){if(post!==2)return;post=3;toastHs.style.display='none';dingFx();el.classList.remove('pa-ts');el.classList.add('pa-f');
